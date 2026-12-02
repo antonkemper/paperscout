@@ -147,6 +147,34 @@
   .obtn.off{background:var(--soft2);color:var(--muted);cursor:default}
   .dom{font-size:12px;color:var(--muted)}
   .actions .wbtn{margin-top:0}
+  /* Aufgeräumte Trefferkarte: oben nur das Wichtigste, Rest geordnet in "Details" */
+  .facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 0}
+  .facts .rk{font-weight:500}
+  .facts .rk.sum{font-weight:700}
+  .facts .more-n{font-size:12px;color:var(--muted)}
+  .facts .split{font-size:12px;color:var(--warn-ink)}
+  .facts .acc{margin-left:4px}
+  .sum.compact{margin:10px 0 0}
+  .sum.compact .sl{margin:0 0 4px;font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sum.compact .sl b{font-weight:600}
+  .pc .actions{margin-top:12px}
+  .dbtn{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 4px;border-radius:6px}
+  .dbtn:hover{color:var(--ink)}
+  .dbtn .car{display:inline-block;transition:transform .15s}
+  .pc.open .dbtn .car{transform:rotate(180deg)}
+  .pc .dpanel{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:4px;font-size:13px}
+  .pc.open .dpanel{display:block}
+  .dsec{padding:10px 0;border-bottom:1px solid var(--line)}
+  .dsec:last-child{border-bottom:0;padding-bottom:2px}
+  .dsec h4{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .dsec p{margin:4px 0}
+  .dsec ul.sum{margin:0;font-size:13px}
+  .rgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+  .rcell{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;background:var(--soft)}
+  .rcell span{display:block;font-size:11px;color:var(--muted)}
+  .rcell b{display:block;font-size:15px;color:var(--ink)}
+  .rcell.no b{color:var(--muted);font-weight:500}
+  @media (max-width:520px){ .rgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
   /* Punkt 14: ruhige Trefferkarte */
   .serif,.pc-title,#pTitle,.outrow .ot{font-family:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif}
   .pc{padding:14px 16px}
@@ -945,6 +973,9 @@ Object.assign(STR.es, {
   rank_note:'Puntuación = calidad de las fuentes que cita el paper, más el rating de la revista como sexto criterio (primero VHB-JOURQUAL, luego ABDC, JUFO, Noruega, Dinamarca y SJR). Si la revista no figura en ningún ranking, cuenta como neutral: la puntuación sale solo de las fuentes y el rating lo indica.'
 });
 Object.assign(STR.de, {j_sjr:'SJR-Quartil 2025'}); Object.assign(STR.en, {j_sjr:'SJR quartile 2025'}); Object.assign(STR.es, {j_sjr:'Cuartil SJR 2025'});
+Object.assign(STR.de, {jr_chip:'Journal {n}/10', jr_none:'Journal: in keinem Rating', jr_more:'+{n} weitere', d_btn:'Details', sec_sum:'Mehr aus dem Abstract', sec_journal:'Zeitschrift und Ratings', sec_check:'Prüfung', jr_full:{VHB:'VHB-JOURQUAL 2024', ABDC:'ABDC 2025 (Australien)', JUFO:'JUFO (Finnland)', NO:'Norwegen', DK:'Dänemark', SJR:'SJR-Quartil 2025'}});
+Object.assign(STR.en, {jr_chip:'Journal {n}/10', jr_none:'Journal: in no rating', jr_more:'+{n} more', d_btn:'Details', sec_sum:'More from the abstract', sec_journal:'Journal and ratings', sec_check:'Check', jr_full:{VHB:'VHB-JOURQUAL 2024', ABDC:'ABDC 2025 (Australia)', JUFO:'JUFO (Finland)', NO:'Norway', DK:'Denmark', SJR:'SJR quartile 2025'}});
+Object.assign(STR.es, {jr_chip:'Revista {n}/10', jr_none:'Revista: en ningún ranking', jr_more:'+{n} más', d_btn:'Detalles', sec_sum:'Más del resumen', sec_journal:'Revista y rankings', sec_check:'Comprobación', jr_full:{VHB:'VHB-JOURQUAL 2024', ABDC:'ABDC 2025 (Australia)', JUFO:'JUFO (Finlandia)', NO:'Noruega', DK:'Dinamarca', SJR:'Cuartil SJR 2025'}});
 STR.zh = STR.zh || {};   // vorbereitet für Chinesisch
 Object.assign(STR.de, {ln_zh:'Chinesisch'}); Object.assign(STR.en, {ln_zh:'Chinese'}); Object.assign(STR.es, {ln_zh:'chino'});
 // Standardsprache: gespeicherte Wahl, sonst Browsersprache, sonst Englisch
@@ -1236,12 +1267,13 @@ function resultCard(x, extra){
   extra = extra || {};
   const rej = x.status==='rej';
   const jn = (x.source && x.source.name) || x.journal.split(',')[0];
+  const sec = (h, body)=> body ? `<div class="dsec">${h?`<h4>${h}</h4>`:''}${body}</div>` : '';
   const more = [
-    extra.input ? `<p>${t('chk_input')} ${esc(extra.input)}</p>` : '',
-    journalLine(x),
-    rej ? `<p><b>${t('why_out')}${t(x.reason)}</b> ${esc(reasonLong(x))}</p>` : `<p><span class="pill ${total(x)>=8?'good':total(x)>=5?'warn':'bad'}">${label(total(x))}</span> ${t('row_src',{peer:x.refs.peer,total:x.refs.total,y:x.refs.median})}</p>`,
-    scoreGrid(x),
-    `<p><a class="link" href="#" onclick="openPaper(${x.id});return false">${t('all_details')}</a></p>`
+    extra.input ? sec(t('sec_check'), `<p>${t('chk_input')} ${esc(extra.input)}</p>`) : '',
+    rej ? sec(t('sec_check'), `<p><b>${t('why_out')}${t(x.reason)}</b> ${esc(reasonLong(x))}</p>`) : sec(t('sec_sum'), sumBlock(x, 'rest')),
+    sec(t('sec_journal'), journalLine(x) + ratingCompare(x)),
+    rej ? '' : sec('', `<p><span class="pill ${total(x)>=8?'good':total(x)>=5?'warn':'bad'}">${label(total(x))}</span> ${t('row_src',{peer:x.refs.peer,total:x.refs.total,y:x.refs.median})}</p>` + scoreLine(x) + scoreGrid(x)),
+    sec('', `<p><a class="link" href="#" onclick="openPaper(${x.id});return false">${t('all_details')}</a></p>`)
   ].join('');
   return `<article class="card pc">
     <div class="pc-top">
@@ -1249,14 +1281,13 @@ function resultCard(x, extra){
       <div class="pc-main">
         <h3 class="pc-title"><a href="#" onclick="openPaper(${x.id});return false">${esc(x.title)}</a></h3>
         <p class="pc-meta">${esc(x.authors)} · ${esc(jn)} · ${esc(x.year)}${x.ext&&x.lang?` · ${esc(x.lang.toUpperCase())}`:''}${extra.via?` · ${extra.via}`:''}</p>
-        ${rankChips(x)}
+        ${factsLine(x)}
         ${rej ? `<p class="why"><span class="pill bad">${t(x.reason)}</span></p>` : ''}
       </div>
     </div>
-    ${rej ? '' : sumBlock(x)}
-    ${scoreLine(x)}
-    <div class="actions">${openBtn(x)}${watchBtn(x)}</div>
-    <details class="more"><summary>${t('more')}</summary><div class="more-body">${more}</div></details>
+    ${rej ? '' : sumBlock(x, 'compact')}
+    <div class="actions">${openBtn(x)}${watchBtn(x)}<button class="dbtn" onclick="toggleCard(this)" aria-expanded="false">${t('d_btn')} <span class="car">▾</span></button></div>
+    <div class="dpanel">${more}</div>
   </article>`;
 }
 function scoreExplain(x){
@@ -1274,8 +1305,10 @@ const CUES = {
   result: /\b(results?|findings?|we find|found|show(s|ed)?|indicate[sd]?|reveal(s|ed)?|suggest(s|ed)?|significant(ly)?|ergebnis(se)?|zeigen|zeigt|belegen|resultados|muestran|indican|revelan)/i
 };
 function shortSentence(s, max){ s = s.trim(); if(s.length <= max) return s; const cut = s.slice(0, max); return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/,'')+' …'; }
+// Überschriften aus strukturierten Abstracts ("Purpose This study …") am Satzanfang entfernen
+const ABS_HEADS = /(^|[.!?]\s+)(Abstract|Purpose|Background|Objectives?|Aims?|Introduction|Design\/methodology\/approach|Methodology|Methods?|Approach|Findings|Results|Conclusions?|Originality\/value|Originality|Value|Research limitations\/implications|Practical implications|Social implications|Implications)\s*[:.]?\s+(?=[A-Z])/g;
 function buildSummary(x){
-  const abs = tx(x.abstract) || '';
+  const abs = (tx(x.abstract) || '').replace(ABS_HEADS, '$1');
   if(abs.length < 80) return null;
   const sents = (abs.replace(/\s+/g,' ').match(/[^.!?]+(?:[.!?](?!\d)|$)+/g) || []).map(q=>q.trim()).filter(q=>q.length > 30);
   if(!sents.length) return null;
@@ -1314,7 +1347,7 @@ async function ensureSummaryLang(x){
   for(const k of parts){ if(!st.src[k]){ out[k] = ''; continue; } const r = await trCached(st.src[k], from, L); if(r===null){ ok = false; break; } out[k] = r; }
   st.busy = null;
   if(ok) st.tr[L] = out; else st.fail = L;
-  document.querySelectorAll('.sum[data-pid="'+x.id+'"]').forEach(el=>{ el.outerHTML = sumBlock(x); });
+  document.querySelectorAll('.sum[data-pid="'+x.id+'"]').forEach(el=>{ el.outerHTML = sumBlock(x, el.dataset.mode); });
 }
 function relBullet(x){
   if(!x.rel) return '';
@@ -1325,16 +1358,28 @@ function relBullet(x){
   if(r.missing && r.missing.length) txt += `. <span style="color:var(--warn-ink)">${t('fit_missing',{t:r.missing.map(c=>esc(constraintLabel(c))).join(', ')})}</span>`;
   return `<li><b>${t('sum_rel')}:</b> ${txt}</li>`;
 }
-function sumBlock(x){
+function sumBlock(x, mode){
   if(!x.real) return '';
+  mode = mode || 'full';
   const st = sumState(x);
-  if(!st.src) return `<div class="sum" data-pid="${x.id}"><p class="sum-note">${t('sum_none')}</p></div>`;
+  const dm = `data-mode="${mode}"`;
+  if(!st.src){
+    if(mode==='compact') return x.rel ? `<div class="sum compact" data-pid="${x.id}" ${dm}><p class="sl">${relBullet(x).replace(/^<li>|<\/li>$/g,'')}</p></div>` : '';
+    if(mode==='rest') return `<div class="sum" data-pid="${x.id}" ${dm}><p class="sum-note">${t('sum_none')}</p></div>`;
+    return `<div class="sum" data-pid="${x.id}" ${dm}><p class="sum-note">${t('sum_none')}</p></div>`;
+  }
   const from = srcLangOf(x), need = from !== L;
   const tr = need && st.tr && st.tr[L];
   const b = tr || st.src;
   const pending = need && !tr && st.fail !== L;
   const note = t('sum_note') + (need ? (tr ? t('sum_note_tr') : pending ? t('sum_note_trwait') : t('sum_note_trfail')) : '');
-  return `<div class="sum ${pending?'pending':''}" data-pid="${x.id}" data-need="${pending?1:0}"><ul class="sum">
+  if(mode==='compact') return `<div class="sum compact ${pending?'pending':''}" data-pid="${x.id}" data-need="${pending?1:0}" ${dm}>
+    ${x.rel ? `<p class="sl">${relBullet(x).replace(/^<li>|<\/li>$/g,'')}</p>` : ''}
+    <p class="sl"><b>${t('sum_aim')}:</b> ${esc(b.aim)}</p></div>`;
+  if(mode==='rest') return `<div class="sum ${pending?'pending':''}" data-pid="${x.id}" ${dm}>${(b.meth||b.res) ? `<ul class="sum">
+    ${b.meth ? `<li><b>${t('sum_meth')}:</b> ${esc(b.meth)}</li>` : ''}
+    ${b.res ? `<li><b>${t('sum_res')}:</b> ${esc(b.res)}</li>` : ''}</ul>` : ''}<p class="sum-note">${note}</p></div>`;
+  return `<div class="sum ${pending?'pending':''}" data-pid="${x.id}" data-need="${pending?1:0}" ${dm}><ul class="sum">
     <li><b>${t('sum_aim')}:</b> ${esc(b.aim)}</li>
     ${b.meth ? `<li><b>${t('sum_meth')}:</b> ${esc(b.meth)}</li>` : ''}
     ${b.res ? `<li><b>${t('sum_res')}:</b> ${esc(b.res)}</li>` : ''}
@@ -1518,6 +1563,35 @@ function rankChips(x){
   const sjrMissing = SJR===null ? `<span class="rk none">${t('rank_sjr_missing')}</span>` : '';
   return `<div class="ranks"><span class="rk-l">${t('rank_l')}</span>${rk}${sjrMissing}<span class="rk-l" style="margin-left:6px">${t('acc_l')}</span>${accBadge(x)}</div>`;
 }
+// Auf einen Blick: Gesamt-Rating der Zeitschrift, höchstens zwei Einzelratings (VHB und SJR bevorzugt), Zugang
+function factsLine(x){
+  if(!x.real) return '';
+  const j = journalRating(x), full = t('jr_full');
+  let rk;
+  if(j.pending) rk = `<span class="rk none">${t('c6_wait')}</span>`;
+  else if(j.score==null) rk = `<span class="rk none" title="${esc(t('c6_none'))}">${t('jr_none')}</span>`;
+  else {
+    const pick = [...j.list.filter(r=>r.k==='VHB'||r.k==='SJR'), ...j.list.filter(r=>r.k!=='VHB'&&r.k!=='SJR')].slice(0,2);
+    const rest = j.list.length - pick.length;
+    rk = `<span class="rk sum" title="${esc(t('c6'))}">${t('jr_chip',{n:j.score})}</span>` +
+      pick.map(r=>`<span class="rk" title="${esc(full[r.k]||r.k)}">${esc(r.k+' '+r.v)}</span>`).join('') +
+      (rest>0 ? `<span class="more-n">${t('jr_more',{n:rest})}</span>` : '') +
+      (j.list.length>1 && j.spread>4 ? `<span class="split">· ${esc(j.agree)}</span>` : '');   // nur deutliche Uneinigkeit, Feinheiten stehen in den Details
+  }
+  return `<div class="facts">${rk}${accBadge(x)}</div>`;
+}
+// Alle Ratings nebeneinander zum Vergleich (Details)
+function ratingCompare(x){
+  if(!x.real) return '';
+  const j = journalRating(x), full = t('jr_full');
+  const val = {};
+  (j.list||[]).forEach(r=>{ val[r.k] = r.v; });
+  const keys = ['VHB','ABDC','JUFO','NO','DK','SJR'];
+  const cells = keys.map(k=>`<div class="rcell ${val[k]?'':'no'}" title="${esc(full[k])}"><span>${k}</span><b>${val[k] ? esc(val[k]) : '–'}</b></div>`).join('');
+  const line = j.pending ? t('c6_wait') : j.score==null ? t('c6_none') : `<b style="color:var(--ink)">${t('j_sum')}: ${j.score}/10</b> · ${esc(j.agree)}`;
+  return `<div class="rgrid">${cells}</div><p class="muted">${line}</p>`;
+}
+function toggleCard(btn){ const c = btn.closest('.pc'); const o = c.classList.toggle('open'); btn.setAttribute('aria-expanded', o); }
 /* Journal-Ratings: VHB zuerst, dann internationale Ratings; alle gefundenen werden verglichen
    und als Mittelwert (1–10) zum 6. Kriterium. Nicht gelistet = neutral (fällt aus dem Score). */
 const RATE_MAP = {
@@ -2226,7 +2300,7 @@ function renderPreselect(){
       <div class="body">
         <p class="title">${esc(x.title)}</p>
         <p class="meta">${esc(x.authors)}</p>
-        ${journalLine(x)}${rankChips(x)}
+        ${journalLine(x)}${factsLine(x)}
         <p class="why">${x.ext&&x.lang?`<span class="pill neutral">${esc(x.lang.toUpperCase())}</span> `:''}${rej ? `<span class="pill bad">${t(x.reason)}</span> <span class="muted small">${esc(reasonLong(x).split('. ')[0])}.</span>` : `<span class="pill good">${t('passed')}</span> <span class="muted small">${t('rated_with',{n:total(x)})}</span>`}</p>
       </div>
       <div class="arrow">›</div>
