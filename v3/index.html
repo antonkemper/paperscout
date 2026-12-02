@@ -926,6 +926,24 @@ Object.assign(STR.es, {
   score_line:'Puntuación {n}/10 = calidad de las fuentes citadas y rating de la revista, no lo bien que encaja con tu tema.',
   score_avg:'Total = media de los {k} criterios, redondeada: {n}/10', total_line:'Total = media de los {k} criterios →', score_neutral:'Rating de la revista: no figura en ningún ranking, cuenta como neutral.'
 });
+Object.assign(STR.de, {
+  j_abdc:'ABDC Journal Quality List 2025',
+  c6e:'Wie die Zeitschrift in anerkannten Ratings eingestuft ist: zuerst VHB-JOURQUAL, dann ABDC (Australien), JUFO (Finnland), Norwegen, Dänemark und SJR. Gezählt wird der Mittelwert aller Ratings, in denen sie vorkommt.',
+  j_scale:'Umrechnung auf 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | ABDC A* 10 · A 8 · B 6 · C 5 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Norwegen/Dänemark 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Score = Qualität der Quellen, die das Paper zitiert, plus das Rating der Zeitschrift als sechstes Kriterium (VHB-JOURQUAL zuerst, dann ABDC, JUFO, Norwegen, Dänemark und SJR). Ist die Zeitschrift in keinem Rating gelistet, zählt das neutral: Der Score kommt dann nur aus den Quellen, und das steht beim Rating dabei.'
+});
+Object.assign(STR.en, {
+  j_abdc:'ABDC Journal Quality List 2025',
+  c6e:'How the journal is rated in recognised lists: VHB-JOURQUAL first, then ABDC (Australia), JUFO (Finland), Norway, Denmark and SJR. The average of all ratings it appears in counts.',
+  j_scale:'Converted to 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | ABDC A* 10 · A 8 · B 6 · C 5 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Norway/Denmark 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Score = quality of the sources the paper cites, plus the journal rating as a sixth criterion (VHB-JOURQUAL first, then ABDC, JUFO, Norway, Denmark and SJR). If the journal is not listed in any rating, this counts as neutral: the score then comes from the sources only, and the rating says so.'
+});
+Object.assign(STR.es, {
+  j_abdc:'ABDC Journal Quality List 2025',
+  c6e:'Cómo está clasificada la revista en rankings reconocidos: primero VHB-JOURQUAL, luego ABDC (Australia), JUFO (Finlandia), Noruega, Dinamarca y SJR. Cuenta la media de todos los rankings en los que aparece.',
+  j_scale:'Conversión a 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | ABDC A* 10 · A 8 · B 6 · C 5 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Noruega/Dinamarca 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Puntuación = calidad de las fuentes que cita el paper, más el rating de la revista como sexto criterio (primero VHB-JOURQUAL, luego ABDC, JUFO, Noruega, Dinamarca y SJR). Si la revista no figura en ningún ranking, cuenta como neutral: la puntuación sale solo de las fuentes y el rating lo indica.'
+});
 STR.zh = STR.zh || {};   // vorbereitet für Chinesisch
 Object.assign(STR.de, {ln_zh:'Chinesisch'}); Object.assign(STR.en, {ln_zh:'Chinese'}); Object.assign(STR.es, {ln_zh:'chino'});
 // Standardsprache: gespeicherte Wahl, sonst Browsersprache, sonst Englisch
@@ -1451,11 +1469,18 @@ function rerenderOpen(){
   if(a.id==='results') renderResults(); else if(a.id==='paper' && currentPaper) renderPaper(currentPaper); else if(a.id==='preselect') renderPreselect();
 }
 fetch('data/vhb.json').then(r=>r.ok?r.json():null).then(d=>{ VHB = d; if(d) for(const k in d) VHB_T[normText(d[k].t)] = k; rerenderOpen(); }).catch(()=>{ VHB = null; });
+let ABDC = undefined, ABDC_T = {};
+fetch('data/abdc.json').then(r=>r.ok?r.json():null).then(d=>{ ABDC = d; if(d) for(const k in d) ABDC_T[normText(d[k].t)] = k; rerenderOpen(); }).catch(()=>{ ABDC = null; });
 fetch('data/sjr.json').then(r=>r.ok?r.json():null).then(d=>{ SJR = d; rerenderOpen(); }).catch(()=>{ SJR = null; });
 function vhbFor(x){
   if(!VHB || !x.source) return null;
   for(const i of x.source.issns) if(VHB[i]) return VHB[i];
   const k = VHB_T[normText(x.source.name)]; return k ? VHB[k] : null;
+}
+function abdcFor(x){
+  if(!ABDC || !x.source) return null;
+  for(const i of x.source.issns) if(ABDC[i]) return ABDC[i];
+  const k = ABDC_T[normText(x.source.name)]; return k ? ABDC[k] : null;
 }
 function sjrFor(x){
   if(!SJR || !x.source) return null;
@@ -1496,6 +1521,7 @@ function rankChips(x){
    und als Mittelwert (1–10) zum 6. Kriterium. Nicht gelistet = neutral (fällt aus dem Score). */
 const RATE_MAP = {
   VHB:{'A+':10, 'A':9, 'B':7, 'C':5, 'D':3},
+  ABDC:{'A*':10, 'A':8, 'B':6, 'C':5},
   JUFO:{'3':10, '2':8, '1':6, '0':3},
   NO:{'2':9, '1':6, '0':3},
   DK:{'2':9, '1':6, '0':3},
@@ -1506,6 +1532,7 @@ function journalRating(x){
   const list = [];
   const add = (k, v)=>{ if(v!=null && v!=='' && RATE_MAP[k][v]!=null) list.push({k, v:String(v), n:RATE_MAP[k][v]}); };
   const vh = vhbFor(x); if(vh) add('VHB', vh.r);
+  const ab = abdcFor(x); if(ab) add('ABDC', ab.r);
   if(x.jufo){ add('JUFO', x.jufo.fi); add('NO', x.jufo.no); add('DK', x.jufo.dk); }
   const q = sjrFor(x); if(q) add('SJR', q);
   const pending = running && x.jufo===undefined && !!x.source && x.source.issns.length>0;   // Netzfehler: nach dem Lauf als nicht gefunden, beim Öffnen neuer Versuch
@@ -2160,6 +2187,7 @@ function renderPaper(x){
       row(t('j_sjr'), SJR===null ? t('rank_sjr_missing').replace(/^SJR: /,'') : q ? esc(q) : t('rank_none_sjr').replace(/^SJR: /,'')) +
       row(t('j_vhb'), v ? esc(v.r) : t('rank_none_vhb').replace(/^VHB: /,'')) +
       (v ? `<div class="small muted" style="padding-top:8px">${t('j_vhb_areas',{a:esc(v.a.join(', '))})}</div>` : '') +
+      row(t('j_abdc'), ABDC===null ? t('j_unknown') : (()=>{ const a = abdcFor(x); return a ? esc(a.r) : t('j_none'); })()) +
       (x.jufo===undefined ? row(t('j_jufo'), t('c6_wait')) :
         row(t('j_jufo'), x.jufo.fi ? esc(x.jufo.fi) : t('j_none')) + row(t('j_no'), x.jufo.no ? esc(x.jufo.no) : t('j_none')) + row(t('j_dk'), x.jufo.dk ? esc(x.jufo.dk) : t('j_none'))) +
       (()=>{ const j = journalRating(x); return j && !j.pending ? row(t('j_sum'), j.score==null ? t('j_none') : j.score+'/10'+(j.agree?' · '+esc(j.agree):'')) + (j.score==null ? `<div class="small muted" style="padding-top:8px">${t('c6_none')}</div>` : '') : ''; })() +
