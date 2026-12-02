@@ -2175,7 +2175,7 @@ function deleteProject(id){
   if(running) return;
   archEdit = null;
   projects = projects.filter(x=>x.id!==id);
-  try{ if(localStorage.getItem(LAST_KEY)===id) localStorage.removeItem(LAST_KEY); }catch(e){}
+  try{ if(localStorage.getItem(LAST_KEY)===id) localStorage.setItem(LAST_KEY, ''); }catch(e){}   // '' = Karte "Weiter, wo du aufgehört hast" ausblenden
   const wasCurrent = current && current.id===id;
   if(wasCurrent){ current = null; history = []; runProgress = 0; }
   saveProjects();
@@ -2250,7 +2250,9 @@ function renderResume(){
   const el = document.getElementById('resume');
   if(!projects.length){ el.innerHTML = ''; return; }
   let lastId = null; try{ lastId = localStorage.getItem(LAST_KEY); }catch(e){}
-  const pr = projects.find(x=>x.id===lastId) || projects[0];
+  // Karte nur für das zuletzt genutzte Projekt; wurde es gelöscht, verschwindet sie
+  const pr = lastId===null ? projects[0] : projects.find(x=>x.id===lastId);
+  if(!pr){ el.innerHTML = ''; return; }
   const topic = pr.mode==='check' ? t('resume_check',{n:pr.lines.length}) : tx(pr.query);
   const terms = pr.mode!=='check' && pr.info ? shownTerms(pr) : [];
   el.innerHTML = `<div class="resume">
