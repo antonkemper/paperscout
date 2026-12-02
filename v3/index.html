@@ -86,6 +86,9 @@
   .rk{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:var(--ink);background:var(--card)}
   .rk.none{color:var(--muted);font-weight:500;border-style:dashed}
   .rk-l{font-size:12px;color:var(--muted)}
+  .rk.sum{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+  .rk-agree{font-size:12px;color:var(--muted)}
+  .rk-agree.split{color:var(--warn-ink)}
   .score-why{font-size:13px;color:var(--muted);margin:4px 0 0}
   details.crit-d{margin:6px 0 0;font-size:13px}
   details.crit-d summary{cursor:pointer;color:var(--brand);font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:6px}
@@ -884,6 +887,45 @@ Object.assign(STR.es, {resume_l:'Sigue donde lo dejaste', resume_open:'Abrir pro
 Object.assign(STR.de, {arch_more:'Optionen', arch_rename:'Umbenennen', arch_delete:'Löschen', arch_del_q:'„{p}“ löschen? Das lässt sich nicht rückgängig machen.', arch_del_yes:'Löschen', arch_cancel:'Abbrechen', arch_save:'Speichern', arch_deleted:'Projekt gelöscht', arch_renamed:'Projekt umbenannt', arch_name_ph:'Name des Projekts', arch_empty:'Noch keine Projekte. Deine Suchen werden hier gespeichert.'});
 Object.assign(STR.en, {arch_more:'Options', arch_rename:'Rename', arch_delete:'Delete', arch_del_q:'Delete “{p}”? This cannot be undone.', arch_del_yes:'Delete', arch_cancel:'Cancel', arch_save:'Save', arch_deleted:'Project deleted', arch_renamed:'Project renamed', arch_name_ph:'Project name', arch_empty:'No projects yet. Your searches are saved here.'});
 Object.assign(STR.es, {arch_more:'Opciones', arch_rename:'Renombrar', arch_delete:'Eliminar', arch_del_q:'¿Eliminar «{p}»? No se puede deshacer.', arch_del_yes:'Eliminar', arch_cancel:'Cancelar', arch_save:'Guardar', arch_deleted:'Proyecto eliminado', arch_renamed:'Proyecto renombrado', arch_name_ph:'Nombre del proyecto', arch_empty:'Aún no hay proyectos. Tus búsquedas se guardan aquí.'});
+Object.assign(STR.de, {
+  c6:'Journal-Rating', c6e:'Wie die Zeitschrift in anerkannten Ratings eingestuft ist: zuerst VHB-JOURQUAL, dann JUFO (Finnland), Norwegen, Dänemark und SJR. Gezählt wird der Mittelwert aller Ratings, in denen sie vorkommt.',
+  c6_none:'In keinem Rating gelistet. Zählt neutral und geht nicht in den Score ein.',
+  c6_wait:'Ratings werden noch abgefragt …',
+  rank_jufo:'JUFO {r}', rank_no:'NO {r}', rank_dk:'DK {r}', rank_sum:'Rating {n}/10',
+  rank_none_any:'In keinem Rating gelistet (zählt neutral)',
+  agree_one:'nur in {k} gelistet', agree_yes:'Ratings sind sich einig', agree_some:'Ratings weichen etwas ab', agree_no:'Ratings sind sich uneinig',
+  j_jufo:'JUFO (Finnland)', j_no:'Norwegen (Kanalregister)', j_dk:'Dänemark (BFI)', j_sum:'Journal-Rating gesamt', j_none:'nicht gelistet',
+  j_scale:'Umrechnung auf 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Norwegen/Dänemark 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Score = Qualität der Quellen, die das Paper zitiert, plus das Rating der Zeitschrift als sechstes Kriterium (VHB-JOURQUAL zuerst, dann JUFO, Norwegen, Dänemark und SJR). Ist die Zeitschrift in keinem Rating gelistet, zählt das neutral: Der Score kommt dann nur aus den Quellen, und das steht beim Rating dabei.',
+  score_line:'Score {n}/10 = Qualität der zitierten Quellen und Rating der Zeitschrift, nicht die Passung zu deinem Thema.',
+  score_avg:'Gesamt = Mittelwert der {k} Kriterien, gerundet: {n}/10', total_line:'Gesamt = Mittelwert der {k} Kriterien →', score_neutral:'Journal-Rating: in keinem Rating gelistet, zählt neutral.'
+});
+Object.assign(STR.en, {
+  c6:'Journal rating', c6e:'How the journal is rated in recognised lists: VHB-JOURQUAL first, then JUFO (Finland), Norway, Denmark and SJR. The average of all ratings it appears in counts.',
+  c6_none:'Not listed in any rating. Counts as neutral and is left out of the score.',
+  c6_wait:'Ratings are still being looked up …',
+  rank_jufo:'JUFO {r}', rank_no:'NO {r}', rank_dk:'DK {r}', rank_sum:'Rating {n}/10',
+  rank_none_any:'Not listed in any rating (counts as neutral)',
+  agree_one:'only listed in {k}', agree_yes:'ratings agree', agree_some:'ratings differ slightly', agree_no:'ratings disagree',
+  j_jufo:'JUFO (Finland)', j_no:'Norway (Norwegian Register)', j_dk:'Denmark (BFI)', j_sum:'Overall journal rating', j_none:'not listed',
+  j_scale:'Converted to 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Norway/Denmark 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Score = quality of the sources the paper cites, plus the journal rating as a sixth criterion (VHB-JOURQUAL first, then JUFO, Norway, Denmark and SJR). If the journal is not listed in any rating, this counts as neutral: the score then comes from the sources only, and the rating says so.',
+  score_line:'Score {n}/10 = quality of the cited sources and the journal rating, not how well it fits your topic.',
+  score_avg:'Total = average of the {k} criteria, rounded: {n}/10', total_line:'Total = average of the {k} criteria →', score_neutral:'Journal rating: not listed in any rating, counts as neutral.'
+});
+Object.assign(STR.es, {
+  c6:'Rating de la revista', c6e:'Cómo está clasificada la revista en rankings reconocidos: primero VHB-JOURQUAL, luego JUFO (Finlandia), Noruega, Dinamarca y SJR. Cuenta la media de todos los rankings en los que aparece.',
+  c6_none:'No figura en ningún ranking. Cuenta como neutral y no entra en la puntuación.',
+  c6_wait:'Consultando los rankings …',
+  rank_jufo:'JUFO {r}', rank_no:'NO {r}', rank_dk:'DK {r}', rank_sum:'Rating {n}/10',
+  rank_none_any:'No figura en ningún ranking (cuenta como neutral)',
+  agree_one:'solo figura en {k}', agree_yes:'los rankings coinciden', agree_some:'los rankings difieren un poco', agree_no:'los rankings no coinciden',
+  j_jufo:'JUFO (Finlandia)', j_no:'Noruega (Kanalregister)', j_dk:'Dinamarca (BFI)', j_sum:'Rating total de la revista', j_none:'no figura',
+  j_scale:'Conversión a 1–10: VHB A+ 10 · A 9 · B 7 · C 5 · D 3 | JUFO 3 10 · 2 8 · 1 6 · 0 3 | Noruega/Dinamarca 2 9 · 1 6 · 0 3 | SJR Q1 9 · Q2 7 · Q3 5 · Q4 3',
+  rank_note:'Puntuación = calidad de las fuentes que cita el paper, más el rating de la revista como sexto criterio (primero VHB-JOURQUAL, luego JUFO, Noruega, Dinamarca y SJR). Si la revista no figura en ningún ranking, cuenta como neutral: la puntuación sale solo de las fuentes y el rating lo indica.',
+  score_line:'Puntuación {n}/10 = calidad de las fuentes citadas y rating de la revista, no lo bien que encaja con tu tema.',
+  score_avg:'Total = media de los {k} criterios, redondeada: {n}/10', total_line:'Total = media de los {k} criterios →', score_neutral:'Rating de la revista: no figura en ningún ranking, cuenta como neutral.'
+});
 STR.zh = STR.zh || {};   // vorbereitet für Chinesisch
 Object.assign(STR.de, {ln_zh:'Chinesisch'}); Object.assign(STR.en, {ln_zh:'Chinese'}); Object.assign(STR.es, {ln_zh:'chino'});
 // Standardsprache: gespeicherte Wahl, sonst Browsersprache, sonst Englisch
@@ -1152,15 +1194,23 @@ function relevanceOf(w, info, cons){
   return {score: best.score * factor, inT: best.inT, inA: best.inA, missing};
 }
 /* Punkt 6: Score erklären – Satz unter jedem Score + aufklappbare Kriterien */
+function critRows(x){
+  const rows = [1,2,3,4,5].map((c,i)=>({nm:t('c'+c), ex:t('c'+c+'e'), v:x.scores[i]}));
+  const j = x.status==='pass' ? journalRating(x) : null;
+  if(j) rows.push({nm:t('c6'), ex: j.pending ? t('c6_wait') : j.score==null ? t('c6_none') : t('c6e')+' '+j.list.map(r=>r.k+' '+r.v).join(' · ')+(j.agree?' – '+j.agree:''), v:j.score});
+  return rows;
+}
+function critCell(r){
+  if(r.v==null) return `<span class="nm">${r.nm}</span><span class="cd-bar"></span><span class="v">–</span><span class="ex">${esc(r.ex)}</span>`;
+  const col = r.v>=8?'var(--good)':r.v>=5?'var(--warn)':'var(--bad)';
+  return `<span class="nm">${r.nm}</span><span class="cd-bar"><i style="width:${r.v*10}%;background:${col}"></i></span><span class="v">${r.v}</span><span class="ex">${esc(r.ex)}</span>`;
+}
 function scoreLine(x){ return x.status==='pass' ? `<p class="score-why">${t('score_line',{n:total(x)})}</p>` : ''; }
 function scoreGrid(x){
   if(x.status!=='pass') return '';
   const n = total(x);
-  const rows = [1,2,3,4,5].map((c,i)=>{
-    const v = x.scores[i], col = v>=8?'var(--good)':v>=5?'var(--warn)':'var(--bad)';
-    return `<span class="nm">${t('c'+c)}</span><span class="cd-bar"><i style="width:${v*10}%;background:${col}"></i></span><span class="v">${v}</span><span class="ex">${t('c'+c+'e')}</span>`;
-  }).join('');
-  return `<p style="margin:6px 0 0;font-weight:600;color:var(--ink)">${t('score_how',{n})}</p><div class="cd-grid">${rows}<span class="ex" style="margin:2px 0 0">${t('score_avg',{n})}</span></div>`;
+  const rows = critRows(x).map(critCell).join(''), k = critValues(x).length;
+  return `<p style="margin:6px 0 0;font-weight:600;color:var(--ink)">${t('score_how',{n})}</p><div class="cd-grid">${rows}<span class="ex" style="margin:2px 0 0">${t('score_avg',{n,k})}</span></div>`;
 }
 // Einheitliche Trefferkarte: oben Titel, Score, Ranking, Zugang; darunter Stichpunkte; Rest einklappbar
 function resultCard(x, extra){
@@ -1193,13 +1243,10 @@ function resultCard(x, extra){
 function scoreExplain(x){
   if(x.status!=='pass') return '';
   const n = total(x);
-  const rows = [1,2,3,4,5].map((c,i)=>{
-    const v = x.scores[i], col = v>=8?'var(--good)':v>=5?'var(--warn)':'var(--bad)';
-    return `<span class="nm">${t('c'+c)}</span><span class="cd-bar"><i style="width:${v*10}%;background:${col}"></i></span><span class="v">${v}</span><span class="ex">${t('c'+c+'e')}</span>`;
-  }).join('');
+  const rows = critRows(x).map(critCell).join(''), k = critValues(x).length;
   return `<p class="score-why">${t('score_line',{n})}</p>
     <details class="crit-d" onclick="event.stopPropagation()"><summary><span class="i">i</span>${t('score_how',{n})}</summary>
-    <div class="cd-grid">${rows}<span class="ex" style="margin:2px 0 0">${t('score_avg',{n})}</span></div></details>`;
+    <div class="cd-grid">${rows}<span class="ex" style="margin:2px 0 0">${t('score_avg',{n,k})}</span></div></details>`;
 }
 /* Punkt 8: Zusammenfassung in höchstens 4 Stichpunkten, aus dem Abstract, in der eingestellten Sprache */
 const CUES = {
@@ -1437,11 +1484,75 @@ function journalLine(x){
 function rankChips(x){
   if(!x.real) return '';
   const q = sjrFor(x), v = vhbFor(x);
-  const sjr = SJR===null ? `<span class="rk none">${t('rank_sjr_missing')}</span>` : q ? `<span class="rk">${t('rank_sjr',{q})}</span>` : `<span class="rk none">${t('rank_none_sjr')}</span>`;
-  const vhb = v ? `<span class="rk">${t('rank_vhb',{r:v.r})}</span>` : `<span class="rk none">${t('rank_none_vhb')}</span>`;
-  return `<div class="ranks"><span class="rk-l">${t('rank_l')}</span>${sjr}${vhb}<span class="rk-l" style="margin-left:6px">${t('acc_l')}</span>${accBadge(x)}</div>`;
+  const j = journalRating(x);
+  let rk;
+  if(j.pending) rk = (v ? `<span class="rk">${t('rank_vhb',{r:v.r})}</span>` : '') + `<span class="rk none">${t('c6_wait')}</span>`;
+  else if(j.score==null) rk = `<span class="rk none">${t('rank_none_any')}</span>`;
+  else rk = `<span class="rk sum">${t('rank_sum',{n:j.score})}</span>` + j.list.map(r=>`<span class="rk">${esc(r.k+' '+r.v)}</span>`).join('') + (j.agree ? `<span class="rk-agree ${j.spread>2?'split':''}">${esc(j.agree)}</span>` : '');
+  const sjrMissing = SJR===null ? `<span class="rk none">${t('rank_sjr_missing')}</span>` : '';
+  return `<div class="ranks"><span class="rk-l">${t('rank_l')}</span>${rk}${sjrMissing}<span class="rk-l" style="margin-left:6px">${t('acc_l')}</span>${accBadge(x)}</div>`;
+}
+/* Journal-Ratings: VHB zuerst, dann internationale Ratings; alle gefundenen werden verglichen
+   und als Mittelwert (1–10) zum 6. Kriterium. Nicht gelistet = neutral (fällt aus dem Score). */
+const RATE_MAP = {
+  VHB:{'A+':10, 'A':9, 'B':7, 'C':5, 'D':3},
+  JUFO:{'3':10, '2':8, '1':6, '0':3},
+  NO:{'2':9, '1':6, '0':3},
+  DK:{'2':9, '1':6, '0':3},
+  SJR:{'Q1':9, 'Q2':7, 'Q3':5, 'Q4':3}
+};
+function journalRating(x){
+  if(!x.real) return null;
+  const list = [];
+  const add = (k, v)=>{ if(v!=null && v!=='' && RATE_MAP[k][v]!=null) list.push({k, v:String(v), n:RATE_MAP[k][v]}); };
+  const vh = vhbFor(x); if(vh) add('VHB', vh.r);
+  if(x.jufo){ add('JUFO', x.jufo.fi); add('NO', x.jufo.no); add('DK', x.jufo.dk); }
+  const q = sjrFor(x); if(q) add('SJR', q);
+  const pending = running && x.jufo===undefined && !!x.source && x.source.issns.length>0;   // Netzfehler: nach dem Lauf als nicht gefunden, beim Öffnen neuer Versuch
+  if(!list.length) return {list, score:null, pending};
+  const ns = list.map(r=>r.n), spread = Math.max(...ns) - Math.min(...ns);
+  const score = Math.round(ns.reduce((a,b)=>a+b,0)/ns.length);
+  const agree = list.length===1 ? t('agree_one',{k:list[0].k}) : spread<=2 ? t('agree_yes') : spread<=4 ? t('agree_some') : t('agree_no');
+  return {list, score, spread, agree, pending:false};
+}
+const JUFO_API = 'https://jufo-rest.csc.fi/v1.1/', JUFO_KEY = 'ps3_jufo';
+let jufoCache = {}; try{ jufoCache = JSON.parse(localStorage.getItem(JUFO_KEY) || '{}'); }catch(e){}
+async function jufoFor(issns){
+  for(const i of issns){
+    if(jufoCache[i]!==undefined) return jufoCache[i];
+  }
+  let res = {};
+  for(const i of issns){
+    try{
+      const r = await fetch(JUFO_API+'etsi.php?issn='+encodeURIComponent(i));
+      const txt = await r.text(); const arr = txt ? JSON.parse(txt) : [];
+      if(arr.length){
+        const d = await (await fetch(JUFO_API+'kanava/'+encodeURIComponent(arr[0].Jufo_ID))).json();
+        const k = d[0] || {};
+        res = {fi:k.Level||'', no:k.Norway_Level||'', dk:k.Denmark_Level||''};
+        break;
+      }
+    }catch(e){ return null; }   // Netzfehler: nichts merken, später erneut versuchen
+  }
+  issns.forEach(i=>{ jufoCache[i] = res; });
+  try{ localStorage.setItem(JUFO_KEY, JSON.stringify(jufoCache)); }catch(e){}
+  return res;
+}
+async function enrichJufo(papers){
+  const todo = papers.filter(p=>p.real && p.jufo===undefined && p.source && p.source.issns.length);
+  papers.forEach(p=>{ if(p.real && p.jufo===undefined && !(p.source && p.source.issns.length)) p.jufo = {}; });
+  const bySrc = {}; todo.forEach(p=>{ (bySrc[p.source.id] = bySrc[p.source.id] || []).push(p); });
+  const srcs = Object.values(bySrc); let i = 0;
+  await Promise.all([0,1,2,3,4].map(async ()=>{
+    while(i < srcs.length){
+      const group = srcs[i++];
+      const r = await jufoFor(group[0].source.issns);
+      if(r) group.forEach(p=>{ p.jufo = r; });
+    }
+  }));
 }
 async function enrichSources(papers){
+  await enrichJufo(papers);
   const ids = [...new Set(papers.map(p=>p.source && p.source.id).filter(Boolean).map(id=>id.replace('https://openalex.org/','')))];
   for(let i=0; i<ids.length; i+=50){
     try{
@@ -1567,7 +1678,8 @@ function removedAll(p){ return [...rejected(p), ...passed(p).filter(x=>total(x) 
 function outReason(x){ return x.status==='rej' ? t(x.reason) : t('r_lowscore'); }
 function passed(p){ return p.papers.filter(x=>x.status==='pass').sort((a,b)=>total(b)-total(a)); }
 function rejected(p){ return p.papers.filter(x=>x.status==='rej'); }
-function total(x){ return Math.round(x.scores.reduce((a,b)=>a+b,0)/x.scores.length); }
+function critValues(x){ const j = x.status==='pass' ? journalRating(x) : null; return j && j.score!=null ? [...x.scores, j.score] : x.scores; }
+function total(x){ const v = critValues(x); return Math.round(v.reduce((a,b)=>a+b,0)/v.length); }
 function avg(p){ const l=passed(p); return l.length ? l.reduce((a,x)=>a+total(x),0)/l.length : 0; }
 function cls(n){ return n>=8?'s-high':n>=5?'s-mid':'s-low'; }
 function badge(n,big){ return `<div class="score ${big?'big':''} ${cls(n)}">${n}<small>${t('of10')}</small></div>`; }
@@ -2033,10 +2145,10 @@ function renderPaper(x){
   document.getElementById('pRejected').innerHTML = rej ? `<div class="alert" style="margin-bottom:12px"><b>${t('why_out')}${t(x.reason)}</b>${esc(reasonLong(x))}<div style="margin-top:8px" class="small">${t('no_rating')}</div></div>` : '';
   document.getElementById('pRatedBlock').style.display = rej ? 'none' : 'block';
   if(!rej){
-    document.getElementById('pCrit').innerHTML = `<p class="score-why" style="margin:0 0 6px">${t('score_line',{n:total(x)})}</p>` + [1,2,3,4,5].map((c,i)=>{
-      const s = x.scores[i], col = s>=8?'var(--good)':s>=5?'var(--warn)':'var(--bad)';
-      return `<div class="crit"><div class="top"><span>${t('c'+c)}</span><b>${s}/10</b></div><div class="bar"><i style="width:${s*10}%;background:${col}"></i></div><div class="exp">${t('c'+c+'e')}</div></div>`;
-    }).join('') + `<div class="small muted" style="padding-top:10px">${t('total_line')} <b style="color:var(--ink)">${total(x)}/10</b></div>`;
+    document.getElementById('pCrit').innerHTML = `<p class="score-why" style="margin:0 0 6px">${t('score_line',{n:total(x)})}</p>` + critRows(x).map(r=>{
+      const s = r.v, col = s==null?'':s>=8?'var(--good)':s>=5?'var(--warn)':'var(--bad)';
+      return `<div class="crit"><div class="top"><span>${r.nm}</span><b>${s==null?'–':s+'/10'}</b></div>${s==null?'':`<div class="bar"><i style="width:${s*10}%;background:${col}"></i></div>`}<div class="exp">${esc(r.ex)}</div></div>`;
+    }).join('') + `<div class="small muted" style="padding-top:10px">${t('total_line',{k:critValues(x).length})} <b style="color:var(--ink)">${total(x)}/10</b></div>`;
     document.getElementById('pAbstract').textContent = tx(x.abstract) || t('no_abstract');
     document.getElementById('pSum').innerHTML = x.real ? sumBlock(x) : `<p style="margin:0;font-size:15px">${esc(tx(x.abstract)||'')}</p>`;
     if(x.real && srcLangOf(x)!==L) ensureSummaryLang(x);
@@ -2048,6 +2160,10 @@ function renderPaper(x){
       row(t('j_sjr'), SJR===null ? t('rank_sjr_missing').replace(/^SJR: /,'') : q ? esc(q) : t('rank_none_sjr').replace(/^SJR: /,'')) +
       row(t('j_vhb'), v ? esc(v.r) : t('rank_none_vhb').replace(/^VHB: /,'')) +
       (v ? `<div class="small muted" style="padding-top:8px">${t('j_vhb_areas',{a:esc(v.a.join(', '))})}</div>` : '') +
+      (x.jufo===undefined ? row(t('j_jufo'), t('c6_wait')) :
+        row(t('j_jufo'), x.jufo.fi ? esc(x.jufo.fi) : t('j_none')) + row(t('j_no'), x.jufo.no ? esc(x.jufo.no) : t('j_none')) + row(t('j_dk'), x.jufo.dk ? esc(x.jufo.dk) : t('j_none'))) +
+      (()=>{ const j = journalRating(x); return j && !j.pending ? row(t('j_sum'), j.score==null ? t('j_none') : j.score+'/10'+(j.agree?' · '+esc(j.agree):'')) + (j.score==null ? `<div class="small muted" style="padding-top:8px">${t('c6_none')}</div>` : '') : ''; })() +
+      `<div class="small muted" style="padding-top:8px">${t('j_scale')}</div>` +
       `<div class="small muted" style="padding-top:8px">${t('rank_note')}</div>`) : `<div class="small muted">${t('res_note_demo')}</div>`;
     const r = x.refs;
     document.getElementById('pRefs').innerHTML = `
@@ -2194,6 +2310,10 @@ function loadProject(id){
   if(running) return;
   current = projects.find(p=>p.id===id);
   if(current) setLast(id);
+  if(current && current.papers.some(p=>p.real && p.jufo===undefined)){
+    const pr = current;
+    enrichJufo(pr.papers).then(()=>{ saveProjects(); if(current===pr){ rerenderOpen(); renderSide(); } });
+  }
   history = []; runProgress = 5;
   renderResults();
   show('results', false);
