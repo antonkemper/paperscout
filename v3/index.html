@@ -241,6 +241,23 @@
   .proj .ico{width:30px;height:30px;border-radius:8px;background:var(--soft2);display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
   .proj .pt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .proj .pd{font-size:12px;color:var(--muted)}
+  .proj{position:relative}
+  .proj .pmore{margin-left:auto;flex:none;width:30px;height:30px;border:0;background:transparent;border-radius:7px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .proj .pmore:hover,.proj .pmore.open{background:var(--soft2);color:var(--ink)}
+  .pmenu{position:absolute;right:6px;top:calc(100% - 4px);z-index:20;min-width:170px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:4px}
+  .pmenu.up{top:auto;bottom:calc(100% - 4px)}
+  .pmenu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink);text-align:left}
+  .pmenu button:hover{background:var(--soft2)}
+  .pmenu button.pdel{color:var(--bad)}
+  .proj.edit,.proj.conf{cursor:default;background:var(--soft);border-color:var(--line);flex-direction:column;align-items:stretch;gap:8px}
+  .proj .rn{width:100%;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--brand-line);border-radius:7px;padding:7px 8px;outline:none}
+  .proj .rn:focus{border-color:var(--brand)}
+  .proj .pq{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+  .proj .pq b{font-weight:600}
+  .proj .pbtns{display:flex;gap:6px}
+  .proj .pbtns button{flex:1;border-radius:7px;padding:7px 8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .proj .pbtns button.pok{background:var(--btn);border-color:var(--btn);color:#fff}
+  .proj .pbtns button.pdanger{background:var(--bad);border-color:var(--bad);color:var(--inv)}
   #scrim{display:none;position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:25}
   #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--toast-bg);color:var(--toast-ink);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:all .25s;pointer-events:none;z-index:60;white-space:nowrap}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -864,6 +881,9 @@ Object.assign(STR.es, {how_sum:'Cómo funciona PaperScout', note_sum:'¿Cómo pu
 Object.assign(STR.de, {resume_l:'Weiter, wo du aufgehört hast', resume_open:'Projekt öffnen', resume_reuse:'Thema für neue Suche übernehmen', resume_meta:'{d} · {n} empfohlen', resume_terms:'Suchbegriffe: {t}', resume_check:'Quellenprüfung mit {n} Quellen'});
 Object.assign(STR.en, {resume_l:'Continue where you left off', resume_open:'Open project', resume_reuse:'Use topic for a new search', resume_meta:'{d} · {n} recommended', resume_terms:'Search terms: {t}', resume_check:'Source check with {n} sources'});
 Object.assign(STR.es, {resume_l:'Sigue donde lo dejaste', resume_open:'Abrir proyecto', resume_reuse:'Usar el tema para una nueva búsqueda', resume_meta:'{d} · {n} recomendados', resume_terms:'Términos de búsqueda: {t}', resume_check:'Comprobación de {n} fuentes'});
+Object.assign(STR.de, {arch_more:'Optionen', arch_rename:'Umbenennen', arch_delete:'Löschen', arch_del_q:'„{p}“ löschen? Das lässt sich nicht rückgängig machen.', arch_del_yes:'Löschen', arch_cancel:'Abbrechen', arch_save:'Speichern', arch_deleted:'Projekt gelöscht', arch_renamed:'Projekt umbenannt', arch_name_ph:'Name des Projekts', arch_empty:'Noch keine Projekte. Deine Suchen werden hier gespeichert.'});
+Object.assign(STR.en, {arch_more:'Options', arch_rename:'Rename', arch_delete:'Delete', arch_del_q:'Delete “{p}”? This cannot be undone.', arch_del_yes:'Delete', arch_cancel:'Cancel', arch_save:'Save', arch_deleted:'Project deleted', arch_renamed:'Project renamed', arch_name_ph:'Project name', arch_empty:'No projects yet. Your searches are saved here.'});
+Object.assign(STR.es, {arch_more:'Opciones', arch_rename:'Renombrar', arch_delete:'Eliminar', arch_del_q:'¿Eliminar «{p}»? No se puede deshacer.', arch_del_yes:'Eliminar', arch_cancel:'Cancelar', arch_save:'Guardar', arch_deleted:'Proyecto eliminado', arch_renamed:'Proyecto renombrado', arch_name_ph:'Nombre del proyecto', arch_empty:'Aún no hay proyectos. Tus búsquedas se guardan aquí.'});
 STR.zh = STR.zh || {};   // vorbereitet für Chinesisch
 Object.assign(STR.de, {ln_zh:'Chinesisch'}); Object.assign(STR.en, {ln_zh:'Chinese'}); Object.assign(STR.es, {ln_zh:'chino'});
 // Standardsprache: gespeicherte Wahl, sonst Browsersprache, sonst Englisch
@@ -1554,7 +1574,8 @@ function badge(n,big){ return `<div class="score ${big?'big':''} ${cls(n)}">${n}
 function label(n){ return t(n>=8?'lbl_high':n>=5?'lbl_mid':'lbl_low'); }
 function nText(n){ return (n && typeof n==='object') ? t(n.key, {n:n.n}) : n; }
 function reasonLong(x){ const r = x.reasonLong; return (r && r.key) ? t(r.key, r.vars) : tx(r); }
-function titleOf(p){ return (p.title && p.title.key) ? t(p.title.key, p.title.vars) : tx(p.title); }
+function autoTitleOf(p){ return (p.title && p.title.key) ? t(p.title.key, p.title.vars) : tx(p.title); }
+function titleOf(p){ return p.name || autoTitleOf(p); }
 
 const STEP_DEFS = [
   {t:'s1', d:p=>p? (p.mode==='check' ? t('s1_check',{n:p.lines.length}) : p.boolExpr ? t('s1_bool') : p.info ? t('s1_terms',{t:shownTerms(p).join(', ')}) : t('s1_d')) : t('s1_wait')},
@@ -2085,10 +2106,89 @@ function renderSide(){
     </div>`;
   }).join('');
   document.getElementById('archCount').textContent = t('projects_n',{n:projects.length});
-  document.getElementById('archive').innerHTML = projects.map(pr=>`
-    <div class="proj ${current&&pr.id===current.id?'on':''}" onclick="loadProject('${pr.id}')">
-      <div style="min-width:0"><div class="pt">${esc(titleOf(pr))}</div><div class="pd">${t('arch_meta',{d:dateLabel(pr), n:recommended(pr).length, a:fmt(avg(pr))})}</div></div>
-    </div>`).join('');
+  if(archEdit && (running || !projects.some(pr=>pr.id===archEdit.id))) archEdit = null;
+  document.getElementById('archive').innerHTML = projects.length ? projects.map(archRow).join('') : `<p class="small muted" style="padding:4px 8px">${t('arch_empty')}</p>`;
+  const menu = document.querySelector('#archive .pmenu');
+  if(menu){   // Menü nach oben öffnen, wenn unten kein Platz ist
+    const side = document.querySelector('aside').getBoundingClientRect();
+    if(menu.getBoundingClientRect().bottom > side.bottom - 8) menu.classList.add('up');
+  }
+}
+/* Archiv: Projekte umbenennen und löschen (über die drei Punkte rechts) */
+let archEdit = null;   // {id, mode:'menu'|'rename'|'del'}
+const ICO_MORE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>';
+const ICO_EDIT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICO_DEL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+function archRow(pr){
+  const on = current && pr.id===current.id ? 'on' : '';
+  const ed = archEdit && archEdit.id===pr.id ? archEdit.mode : null;
+  if(ed==='rename') return `
+    <div class="proj edit ${on}">
+      <input class="rn" id="rnIn" maxlength="80" value="${esc(titleOf(pr))}" placeholder="${esc(autoTitleOf(pr))}" aria-label="${t('arch_name_ph')}"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();renameDone(true)}else if(event.key==='Escape'){event.preventDefault();renameDone(false)}">
+      <div class="pbtns"><button onclick="renameDone(false)">${t('arch_cancel')}</button><button class="pok" onclick="renameDone(true)">${t('arch_save')}</button></div>
+    </div>`;
+  if(ed==='del') return `
+    <div class="proj conf ${on}">
+      <div class="pq">${t('arch_del_q',{p:'<b>'+esc(titleOf(pr))+'</b>'})}</div>
+      <div class="pbtns"><button onclick="archClose()">${t('arch_cancel')}</button><button class="pdanger" onclick="deleteProject('${pr.id}')">${t('arch_del_yes')}</button></div>
+    </div>`;
+  const more = running ? '' : `<button class="pmore ${ed==='menu'?'open':''}" onclick="archMenu('${pr.id}',event)" title="${t('arch_more')}" aria-label="${t('arch_more')}" aria-haspopup="menu" aria-expanded="${ed==='menu'}">${ICO_MORE}</button>`;
+  const menu = ed==='menu' ? `<div class="pmenu" role="menu" onclick="event.stopPropagation()">
+      <button role="menuitem" onclick="archAct('${pr.id}','rename')">${ICO_EDIT}${t('arch_rename')}</button>
+      <button role="menuitem" class="pdel" onclick="archAct('${pr.id}','del')">${ICO_DEL}${t('arch_delete')}</button></div>` : '';
+  return `
+    <div class="proj ${on}" onclick="loadProject('${pr.id}')">
+      <div style="min-width:0;flex:1"><div class="pt">${esc(titleOf(pr))}</div><div class="pd">${t('arch_meta',{d:dateLabel(pr), n:recommended(pr).length, a:fmt(avg(pr))})}</div></div>${more}${menu}
+    </div>`;
+}
+function archMenu(id, ev){
+  if(ev) ev.stopPropagation();
+  if(running) return;
+  archEdit = (archEdit && archEdit.id===id && archEdit.mode==='menu') ? null : {id, mode:'menu'};
+  renderSide();
+}
+function archAct(id, mode){
+  if(running) return;
+  archEdit = {id, mode};
+  renderSide();
+  const inp = document.getElementById('rnIn');
+  if(mode==='rename' && inp){ inp.focus(); inp.select(); }
+}
+function archClose(){ if(!archEdit) return; archEdit = null; renderSide(); }
+// Menü schließt bei Klick daneben oder mit Esc
+document.addEventListener('click', e=>{ if(archEdit && archEdit.mode==='menu' && !e.target.closest('.pmenu,.pmore')) archClose(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && archEdit && archEdit.mode!=='rename') archClose(); });
+function renameDone(save){
+  if(!archEdit || archEdit.mode!=='rename') return;
+  const pr = projects.find(x=>x.id===archEdit.id), inp = document.getElementById('rnIn');
+  archEdit = null;
+  if(save && pr && inp){
+    const v = inp.value.replace(/\s+/g,' ').trim().slice(0,80);
+    if(v && v!==autoTitleOf(pr)) pr.name = v; else delete pr.name;   // leer = wieder automatischer Titel
+    saveProjects();
+    toast(t('arch_renamed'));
+  }
+  refreshTitles();
+}
+function deleteProject(id){
+  if(running) return;
+  archEdit = null;
+  projects = projects.filter(x=>x.id!==id);
+  try{ if(localStorage.getItem(LAST_KEY)===id) localStorage.removeItem(LAST_KEY); }catch(e){}
+  const wasCurrent = current && current.id===id;
+  if(wasCurrent){ current = null; history = []; runProgress = 0; }
+  saveProjects();
+  toast(t('arch_deleted'));
+  if(wasCurrent){ qEl.value = ''; show('start', false); return; }
+  refreshTitles();
+}
+function refreshTitles(){
+  document.getElementById('topTitle').textContent = current ? titleOf(current) : 'PaperScout';
+  const active = document.querySelector('.screen.active')?.id;
+  if(active==='start') renderResume();
+  if(active==='watch' && current) renderWatch();
+  renderSide();
 }
 function loadProject(id){
   if(running) return;
@@ -2131,7 +2231,7 @@ function reviveProject(o){
 function saveProjects(){
   if(current && current.live && !current.offline) setLast(current.id);
   const real = projects.filter(pr=>pr.live && !pr.offline).slice(0, 25);
-  for(let n = real.length; n > 0; n--){
+  for(let n = real.length; n >= 0; n--){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(real.slice(0, n).map(serializeProject))); return; }
     catch(e){ /* Speicher voll: ältere Projekte weglassen */ }
   }
