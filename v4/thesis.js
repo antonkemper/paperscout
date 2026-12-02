@@ -1,0 +1,901 @@
+/* =========================================================
+   PaperScout v4 – Thesis-Begleiter
+   Begleitet durch die ganze Abschlussarbeit: persönlicher Plan vom Thema bis zur Abgabe,
+   vier Phasen mit Aufgaben, Werkzeugen und Checklisten. Die Literaturrecherche aus v3
+   ist eines der Werkzeuge. Alles bleibt in diesem Browser gespeichert ('ps4_thesis').
+   ========================================================= */
+
+/* ---------- Texte der Oberfläche ---------- */
+Object.assign(STR.de, {
+  doc_title:'PaperScout – Thesis-Begleiter', menu:'Menü', side_thesis:'Meine Thesis', side_archive:'Recherchen', projects_n:'{n} Recherchen',
+  new_project:'+ Neue Recherche', proto_note:'Prototyp · Alles bleibt in diesem Browser gespeichert',
+  arch_empty:'Noch keine Recherchen. Sie werden hier gespeichert.', arch_deleted:'Recherche gelöscht', arch_renamed:'Recherche umbenannt', arch_name_ph:'Name der Recherche',
+  watch_note:'Die Liste gehört zu dieser Recherche. Alle gespeicherten Quellen findest du gesammelt im Literaturverzeichnis deiner Thesis.',
+  nv_home:'Übersicht', nv_lit:'Literaturverzeichnis', nv_setup:'Thesis einrichten',
+  su_kick:'Thesis-Begleiter', su_h:'Wir begleiten dich durch deine Abschlussarbeit', su_p:'Sag kurz, was du schreibst und bis wann. Daraus entsteht dein persönlicher Plan, vom Thema bis zur Abgabe.',
+  su_h_edit:'Plan bearbeiten', su_p_edit:'Wenn du die Daten änderst, verschieben sich alle Fristen in deinem Plan.',
+  su_type:'Was schreibst du?', su_field:'Studiengang (optional)', su_field_ph:'z. B. BWL, Psychologie, Informatik',
+  su_topic:'Thema (optional)', su_topic_ph:'Noch offen? Kein Problem, das klären wir in Phase 1.',
+  su_start:'Beginn', su_due:'Abgabe', su_due_hint:'Richtwert für eine {type}: etwa {w} Wochen. Trag dein echtes Abgabedatum ein, sobald du es kennst.',
+  su_stage:'Wie weit bist du schon?', su_go:'Meinen Plan erstellen', su_save:'Speichern', su_only:'Nur Literatur suchen ›',
+  su_err_dates:'Die Abgabe muss nach dem Beginn liegen', su_reset:'Thesis löschen und neu beginnen', su_reset_q:'Wirklich alles zur Thesis löschen? Deine Recherchen bleiben erhalten.', su_reset_yes:'Ja, löschen',
+  t_reset:'Thesis gelöscht', t_plan:'Dein Plan ist fertig', t_saved:'Gespeichert',
+  h_days:'Noch <b>{n} Tage</b> bis zur Abgabe am {d}', h_day1:'Noch <b>1 Tag</b> bis zur Abgabe am {d}', h_today:'<b>Heute</b> ist Abgabe!',
+  h_before:'Dein Plan startet am {d}. Abgabe am {e}.', h_over:'<b>Das Abgabedatum ({d}) ist vorbei.</b> Stimmt es noch? Dann passe deinen Plan an.',
+  h_prog:'{p} % erledigt', h_prog_n:'{d} von {n} Aufgaben', h_notopic:'Thema noch offen', h_now:'Jetzt dran', h_now_p:'Phase {n} · {p}',
+  h_alldone:'Alle Aufgaben erledigt. Glückwunsch zu deiner fertigen Arbeit!', h_phases:'Dein Fahrplan', h_todayl:'Heute', h_edit:'Plan bearbeiten',
+  tl_src:'Quellen gespeichert', tl_q:'Forschungsfrage', tl_q_set:'steht', tl_q_miss:'fehlt noch', tl_w:'Wörter geschrieben',
+  h_missing_sum:'Was der Begleiter noch nicht kann',
+  h_missing:'<ul><li><b>Inhaltliches Feedback</b> zu Frage, Gliederung oder Text durch eine KI. Dafür braucht es einen Server mit API-Schlüssel.</li><li><b>Erinnerungen</b> per E-Mail oder Push. Dafür braucht es einen Server.</li><li><b>Konto und Sync</b> zwischen Geräten. Alles bleibt in diesem Browser.</li><li><b>Plagiatsprüfung.</b> Das bieten nur spezielle Dienste.</li><li><b>Regeln deiner Hochschule</b> (Fristen, Umfang, Form) kennt der Begleiter nicht. Die Fristen hier sind Richtwerte.</li></ul>',
+  due_in:'in {n} Tagen', due_tom:'morgen', due_today:'heute', due_late:'{n} Tage überfällig', due_late1:'1 Tag überfällig', due_at:'bis {d}', due_after:'nach der Abgabe', due_done:'erledigt',
+  ph_count:'{d}/{n} erledigt', opt:'optional',
+  tk_phase:'Phase {n} · {p}', tk_how:'So gehst du vor', tk_notes:'Deine Notizen', tk_notes_ph:'Gedanken, offene Fragen, Absprachen …',
+  tk_done:'Als erledigt markieren', tk_isdone:'✓ Erledigt – wieder öffnen', tk_checklist:'Checkliste', tk_auto:'Wird automatisch gespeichert.',
+  t_done:'Erledigt. Weiter so!', t_open:'Wieder geöffnet', t_cl_done:'Alle Punkte abgehakt – Aufgabe erledigt',
+  id_h:'Deine Ideen', id_ph:'Neue Themenidee …', id_add:'Hinzufügen', id_count:'Literatur zählen', id_pick:'Als Thema wählen', id_picked:'Dein Thema',
+  id_empty:'Noch keine Ideen. Schreib einfach los, Stichworte reichen.', id_counting:'Zähle …', t_topic_set:'Thema übernommen',
+  cnt_res:'ca. <b>{n}</b> wissenschaftliche Treffer', cnt_low:'sehr wenig – Thema anders benennen oder breiter fassen', cnt_mid:'gute Menge für eine Abschlussarbeit', cnt_high:'sehr viel – Thema später weiter eingrenzen',
+  cnt_err:'Zählen gerade nicht möglich (keine Verbindung)', cnt_note:'„Literatur zählen“ ist ein grober Richtwert aus OpenAlex (Titel und Abstract).',
+  bs_topic:'Dein Thema', bs_none:'Noch kein Thema gewählt. Sammle zuerst ein paar Ideen.', bs_go:'Grundrecherche starten', bs_hist:'Deine bisherigen Recherchen', bs_go_ideas:'Zu den Themenideen',
+  ti_l:'Dein Arbeitstitel', ti_ph:'z. B. Social-Media-Marketing und Markenloyalität: Eine Befragung von Studierenden',
+  tc_len_ok:'Länge passt ({n} Wörter)', tc_len_short:'Eher kurz ({n} Wörter). Ein Untertitel kann helfen.', tc_len_long:'Eher lang ({n} Wörter). Kürzen und das Wichtigste nach vorn.',
+  tc_scope_ok:'Eingrenzung erkennbar', tc_scope_no:'Eingrenzung fehlt noch: Für wen, wo oder mit welcher Methode?', tc_vague_ok:'Keine vagen Füllwörter', tc_vague_no:'Vage Wörter wie „Aspekte“ oder „verschiedene“ besser ersetzen',
+  q_build:'Frage bauen', q_x:'Was untersuchst du? (Ursache oder Gegenstand)', q_x_ph:'z. B. Social-Media-Marketing', q_y:'Worauf wirkt es? (Wirkung oder Ergebnis)', q_y_ph:'z. B. die Markenloyalität',
+  q_z:'Bei wem oder wo? (Eingrenzung)', q_z_ph:'z. B. Studierenden in Deutschland', q_sugg:'Vorschläge – zum Übernehmen antippen', q_own:'Deine Forschungsfrage', q_own_ph:'Wie …?',
+  q_search:'Literatur zu dieser Frage suchen', q_note:'Die Prüfung arbeitet mit einfachen Regeln. Eine inhaltliche Bewertung durch eine KI bräuchte einen Server mit API-Schlüssel.',
+  qc_mark_ok:'Endet mit Fragezeichen', qc_mark_no:'Am Ende fehlt ein Fragezeichen', qc_open_ok:'Offene Frage, keine Ja-/Nein-Frage', qc_open_no:'Klingt nach Ja-/Nein-Frage oder Aussage. Besser mit Wie, Welche, Inwiefern oder Warum beginnen.',
+  qc_len_ok:'Länge passt', qc_len_short:'Sehr kurz – vermutlich noch zu allgemein', qc_len_long:'Sehr lang – lieber in Haupt- und Unterfragen teilen',
+  qc_scope_ok:'Eingrenzung erkennbar', qc_scope_no:'Eingrenzung fehlt: Für wen, wo oder in welchem Zeitraum?', qc_one_ok:'Eine klare Frage', qc_one_no:'Mehrere Fragen in einer – auf eine Hauptfrage konzentrieren',
+  sp_name:'Name', sp_name_ph:'z. B. Prof. Dr. Muster', sp_mail:'E-Mail', sp_chair:'Lehrstuhl oder Institut', sp_status:'Stand', sp_s0:'Noch offen', sp_s1:'Angefragt', sp_s2:'Zugesagt',
+  sp_tpl:'Vorlage für deine Anfrage', sp_copy:'Text kopieren', sp_mailto:'Im Mail-Programm öffnen', t_copied:'Kopiert', t_sup_ok:'Betreuung steht – Aufgabe erledigt',
+  sp_note:'Die Vorlage nutzt deine Angaben aus dem Plan. Lies sie vor dem Senden durch und passe sie an.',
+  ol_tpl:'Vorlage', ol_apply:'Vorlage übernehmen', ol_apply_yes:'Ja, Gliederung ersetzen', ol_apply_q:'Deine aktuelle Gliederung wird dabei ersetzt.', ol_h:'Deine Gliederung',
+  ol_total:'Umfang gesamt (Wörter)', ol_total_hint:'Richtwert für eine {type}: ca. {w} Wörter. Maßgeblich ist deine Prüfungsordnung.', ol_add:'+ Kapitel', ol_copy:'Gliederung kopieren',
+  ol_empty:'Noch keine Gliederung. Wähle oben eine Vorlage als Start.', ol_sum:'{p} % verteilt · ≈ {w} Wörter', ol_sum_warn:'{p} % verteilt – die Anteile sollten zusammen 100 % ergeben', ol_col_t:'Kapitel', ol_col_p:'Anteil %', ol_new:'Neues Kapitel',
+  rg_date:'Angemeldet am', rg_due_hint:'Hat sich dein offizielles Abgabedatum geändert? Dann passe es unter „Plan bearbeiten“ an.',
+  lt_count:'<b>{n}</b> von etwa {g} Quellen gespeichert', lt_new:'Neue Recherche', lt_q:'Mit Forschungsfrage suchen', lt_open:'Literaturverzeichnis öffnen',
+  ds_pick:'Welche Methode passt zu deiner Frage?', ds_none:'Noch keine Methode gewählt.', ds_go:'Forschungsdesign wählen', ds_your:'Deine Methode: <b>{m}</b>', ds_change:'ändern',
+  dr_h:'Schreibfortschritt', dr_none:'Lege zuerst eine Gliederung an. Dann trägst du hier pro Kapitel ein, wie viele Wörter du schon hast.', dr_go_outline:'Zur Gliederung',
+  dr_total:'<b>{w}</b> von {g} Wörtern', dr_goal:'Ziel ≈ {n} Wörter', dr_words:'Wörter', dr_rate:'Für die Rohfassung bis {d} brauchst du etwa <b>{n} Wörter pro Tag</b>.', dr_rate_done:'Ziel für die Rohfassung erreicht.',
+  dr_hint:'Die Wortzahl zeigt dein Schreibprogramm an (z. B. Word: Überprüfen › Wörter zählen).',
+  sc_go:'Literaturverzeichnis prüfen', sc_saved:'Die {n} Quellen aus deiner Liste sind schon geprüft, weil sie aus der Recherche stammen.',
+  li_kick:'Literatur', li_h:'Dein Literaturverzeichnis', li_p:'Alle Quellen, die du in deinen Recherchen mit „Zu meiner Liste“ gespeichert hast: {n} von etwa {g}.',
+  li_from:'aus: {p}', li_empty:'Noch keine Quellen gespeichert. Starte eine Recherche und tippe bei passenden Treffern auf „Zu meiner Liste“.', li_check:'Eigene Angaben prüfen', li_open:'Öffnen'
+});
+Object.assign(STR.en, {
+  doc_title:'PaperScout – Thesis companion', menu:'Menu', side_thesis:'My thesis', side_archive:'Searches', projects_n:'{n} searches',
+  new_project:'+ New search', proto_note:'Prototype · Everything stays saved in this browser',
+  arch_empty:'No searches yet. They are saved here.', arch_deleted:'Search deleted', arch_renamed:'Search renamed', arch_name_ph:'Name of the search',
+  watch_note:'This list belongs to this search. All saved sources are collected in your thesis bibliography.',
+  nv_home:'Overview', nv_lit:'Bibliography', nv_setup:'Set up thesis',
+  su_kick:'Thesis companion', su_h:'We guide you through your thesis', su_p:'Tell us what you are writing and when it is due. We turn that into your personal plan, from topic to submission.',
+  su_h_edit:'Edit plan', su_p_edit:'Changing the dates moves all deadlines in your plan.',
+  su_type:'What are you writing?', su_field:'Degree programme (optional)', su_field_ph:'e.g. Business, Psychology, Computer Science',
+  su_topic:'Topic (optional)', su_topic_ph:'Not sure yet? No problem, phase 1 covers that.',
+  su_start:'Start', su_due:'Due date', su_due_hint:'Typical for a {type}: about {w} weeks. Enter your real due date once you know it.',
+  su_stage:'How far along are you?', su_go:'Create my plan', su_save:'Save', su_only:'Just search literature ›',
+  su_err_dates:'The due date must be after the start', su_reset:'Delete thesis and start over', su_reset_q:'Really delete everything about the thesis? Your searches are kept.', su_reset_yes:'Yes, delete',
+  t_reset:'Thesis deleted', t_plan:'Your plan is ready', t_saved:'Saved',
+  h_days:'<b>{n} days</b> left until your due date, {d}', h_day1:'<b>1 day</b> left until your due date, {d}', h_today:'Your thesis is due <b>today</b>!',
+  h_before:'Your plan starts on {d}. Due on {e}.', h_over:'<b>The due date ({d}) has passed.</b> Is it still right? Then adjust your plan.',
+  h_prog:'{p}% done', h_prog_n:'{d} of {n} tasks', h_notopic:'Topic still open', h_now:'Up next', h_now_p:'Phase {n} · {p}',
+  h_alldone:'All tasks done. Congratulations on finishing your thesis!', h_phases:'Your roadmap', h_todayl:'Today', h_edit:'Edit plan',
+  tl_src:'sources saved', tl_q:'Research question', tl_q_set:'set', tl_q_miss:'missing', tl_w:'words written',
+  h_missing_sum:'What the companion can’t do yet',
+  h_missing:'<ul><li><b>Feedback on content</b> for your question, outline or text from an AI. That needs a server with an API key.</li><li><b>Reminders</b> by email or push. That needs a server.</li><li><b>Account and sync</b> across devices. Everything stays in this browser.</li><li><b>Plagiarism check.</b> Only specialised services offer that.</li><li><b>Your university’s rules</b> (deadlines, length, format) are unknown to the companion. The deadlines here are guidelines.</li></ul>',
+  due_in:'in {n} days', due_tom:'tomorrow', due_today:'today', due_late:'{n} days overdue', due_late1:'1 day overdue', due_at:'by {d}', due_after:'after submission', due_done:'done',
+  ph_count:'{d}/{n} done', opt:'optional',
+  tk_phase:'Phase {n} · {p}', tk_how:'How to approach it', tk_notes:'Your notes', tk_notes_ph:'Thoughts, open questions, agreements …',
+  tk_done:'Mark as done', tk_isdone:'✓ Done – reopen', tk_checklist:'Checklist', tk_auto:'Saved automatically.',
+  t_done:'Done. Keep it up!', t_open:'Reopened', t_cl_done:'All items ticked – task done',
+  id_h:'Your ideas', id_ph:'New topic idea …', id_add:'Add', id_count:'Count literature', id_pick:'Choose as topic', id_picked:'Your topic',
+  id_empty:'No ideas yet. Just start typing, keywords are enough.', id_counting:'Counting …', t_topic_set:'Topic set',
+  cnt_res:'about <b>{n}</b> scholarly results', cnt_low:'very few – rename the topic or widen it', cnt_mid:'a good amount for a thesis', cnt_high:'a lot – narrow the topic down later',
+  cnt_err:'Counting is not possible right now (no connection)', cnt_note:'“Count literature” is a rough estimate from OpenAlex (title and abstract).',
+  bs_topic:'Your topic', bs_none:'No topic chosen yet. Collect a few ideas first.', bs_go:'Start background search', bs_hist:'Your searches so far', bs_go_ideas:'Go to topic ideas',
+  ti_l:'Your working title', ti_ph:'e.g. Social media marketing and brand loyalty: A survey of university students',
+  tc_len_ok:'Length is fine ({n} words)', tc_len_short:'Rather short ({n} words). A subtitle can help.', tc_len_long:'Rather long ({n} words). Shorten it and put the key point first.',
+  tc_scope_ok:'Scope is clear', tc_scope_no:'Scope still missing: for whom, where or with which method?', tc_vague_ok:'No vague filler words', tc_vague_no:'Replace vague words like “aspects” or “various”',
+  q_build:'Build a question', q_x:'What are you studying? (cause or subject)', q_x_ph:'e.g. social media marketing', q_y:'What does it affect? (effect or outcome)', q_y_ph:'e.g. brand loyalty',
+  q_z:'Among whom or where? (scope)', q_z_ph:'e.g. university students in Germany', q_sugg:'Suggestions – tap to use', q_own:'Your research question', q_own_ph:'How …?',
+  q_search:'Search literature for this question', q_note:'The check uses simple rules. An AI review of the content would need a server with an API key.',
+  qc_mark_ok:'Ends with a question mark', qc_mark_no:'A question mark is missing at the end', qc_open_ok:'Open question, not yes/no', qc_open_no:'Sounds like a yes/no question or a statement. Better start with How, What, Which, Why or To what extent.',
+  qc_len_ok:'Length is fine', qc_len_short:'Very short – probably still too broad', qc_len_long:'Very long – split it into a main question and sub-questions',
+  qc_scope_ok:'Scope is clear', qc_scope_no:'Scope missing: for whom, where or in which period?', qc_one_ok:'One clear question', qc_one_no:'Several questions in one – focus on one main question',
+  sp_name:'Name', sp_name_ph:'e.g. Prof. Sample', sp_mail:'Email', sp_chair:'Chair or department', sp_status:'Status', sp_s0:'Open', sp_s1:'Asked', sp_s2:'Agreed',
+  sp_tpl:'Template for your request', sp_copy:'Copy text', sp_mailto:'Open in mail app', t_copied:'Copied', t_sup_ok:'Supervisor confirmed – task done',
+  sp_note:'The template uses the details from your plan. Read it through and adapt it before sending.',
+  ol_tpl:'Template', ol_apply:'Use template', ol_apply_yes:'Yes, replace outline', ol_apply_q:'This replaces your current outline.', ol_h:'Your outline',
+  ol_total:'Total length (words)', ol_total_hint:'Typical for a {type}: about {w} words. Your examination regulations decide.', ol_add:'+ Chapter', ol_copy:'Copy outline',
+  ol_empty:'No outline yet. Pick a template above to start.', ol_sum:'{p}% assigned · ≈ {w} words', ol_sum_warn:'{p}% assigned – the shares should add up to 100%', ol_col_t:'Chapter', ol_col_p:'Share %', ol_new:'New chapter',
+  rg_date:'Registered on', rg_due_hint:'Has your official due date changed? Update it under “Edit plan”.',
+  lt_count:'<b>{n}</b> of about {g} sources saved', lt_new:'New search', lt_q:'Search with research question', lt_open:'Open bibliography',
+  ds_pick:'Which method fits your question?', ds_none:'No method chosen yet.', ds_go:'Choose research design', ds_your:'Your method: <b>{m}</b>', ds_change:'change',
+  dr_h:'Writing progress', dr_none:'Create an outline first. Then you can enter how many words each chapter has.', dr_go_outline:'Go to outline',
+  dr_total:'<b>{w}</b> of {g} words', dr_goal:'Goal ≈ {n} words', dr_words:'Words', dr_rate:'To finish the first draft by {d} you need about <b>{n} words per day</b>.', dr_rate_done:'First-draft goal reached.',
+  dr_hint:'Your word processor shows the word count (e.g. Word: Review › Word Count).',
+  sc_go:'Check bibliography', sc_saved:'The {n} sources in your list are already verified because they come from the search.',
+  li_kick:'Literature', li_h:'Your bibliography', li_p:'All sources you saved in your searches with “Add to my list”: {n} of about {g}.',
+  li_from:'from: {p}', li_empty:'No sources saved yet. Start a search and tap “Add to my list” on fitting results.', li_check:'Check your own references', li_open:'Open'
+});
+Object.assign(STR.es, {
+  doc_title:'PaperScout – Acompañante de tesis', menu:'Menú', side_thesis:'Mi tesis', side_archive:'Búsquedas', projects_n:'{n} búsquedas',
+  new_project:'+ Nueva búsqueda', proto_note:'Prototipo · Todo se guarda en este navegador',
+  arch_empty:'Aún no hay búsquedas. Se guardan aquí.', arch_deleted:'Búsqueda eliminada', arch_renamed:'Búsqueda renombrada', arch_name_ph:'Nombre de la búsqueda',
+  watch_note:'Esta lista pertenece a esta búsqueda. Todas las fuentes guardadas se reúnen en la bibliografía de tu tesis.',
+  nv_home:'Resumen', nv_lit:'Bibliografía', nv_setup:'Configurar tesis',
+  su_kick:'Acompañante de tesis', su_h:'Te acompañamos en tu trabajo final', su_p:'Cuéntanos qué escribes y para cuándo. Con eso creamos tu plan personal, del tema a la entrega.',
+  su_h_edit:'Editar plan', su_p_edit:'Si cambias las fechas, se mueven todos los plazos de tu plan.',
+  su_type:'¿Qué escribes?', su_field:'Carrera (opcional)', su_field_ph:'p. ej. Administración, Psicología, Informática',
+  su_topic:'Tema (opcional)', su_topic_ph:'¿Aún no lo tienes? Sin problema, lo vemos en la fase 1.',
+  su_start:'Inicio', su_due:'Entrega', su_due_hint:'Valor orientativo para un {type}: unas {w} semanas. Pon tu fecha real en cuanto la sepas.',
+  su_stage:'¿Hasta dónde has llegado?', su_go:'Crear mi plan', su_save:'Guardar', su_only:'Solo buscar literatura ›',
+  su_err_dates:'La entrega debe ser posterior al inicio', su_reset:'Eliminar tesis y empezar de nuevo', su_reset_q:'¿Eliminar todo lo de la tesis? Tus búsquedas se conservan.', su_reset_yes:'Sí, eliminar',
+  t_reset:'Tesis eliminada', t_plan:'Tu plan está listo', t_saved:'Guardado',
+  h_days:'Quedan <b>{n} días</b> para la entrega el {d}', h_day1:'Queda <b>1 día</b> para la entrega el {d}', h_today:'¡La entrega es <b>hoy</b>!',
+  h_before:'Tu plan empieza el {d}. Entrega el {e}.', h_over:'<b>La fecha de entrega ({d}) ya pasó.</b> ¿Sigue siendo correcta? Entonces ajusta tu plan.',
+  h_prog:'{p} % hecho', h_prog_n:'{d} de {n} tareas', h_notopic:'Tema aún abierto', h_now:'Ahora toca', h_now_p:'Fase {n} · {p}',
+  h_alldone:'Todas las tareas hechas. ¡Enhorabuena por tu trabajo terminado!', h_phases:'Tu hoja de ruta', h_todayl:'Hoy', h_edit:'Editar plan',
+  tl_src:'fuentes guardadas', tl_q:'Pregunta de investigación', tl_q_set:'lista', tl_q_miss:'falta', tl_w:'palabras escritas',
+  h_missing_sum:'Lo que el acompañante aún no puede hacer',
+  h_missing:'<ul><li><b>Comentarios sobre el contenido</b> de tu pregunta, índice o texto por una IA. Requiere un servidor con clave de API.</li><li><b>Recordatorios</b> por correo o push. Requiere un servidor.</li><li><b>Cuenta y sincronización</b> entre dispositivos. Todo queda en este navegador.</li><li><b>Detección de plagio.</b> Solo la ofrecen servicios especializados.</li><li><b>Las normas de tu universidad</b> (plazos, extensión, formato) no las conoce el acompañante. Los plazos son orientativos.</li></ul>',
+  due_in:'en {n} días', due_tom:'mañana', due_today:'hoy', due_late:'{n} días de retraso', due_late1:'1 día de retraso', due_at:'hasta el {d}', due_after:'tras la entrega', due_done:'hecho',
+  ph_count:'{d}/{n} hechas', opt:'opcional',
+  tk_phase:'Fase {n} · {p}', tk_how:'Cómo hacerlo', tk_notes:'Tus notas', tk_notes_ph:'Ideas, dudas, acuerdos …',
+  tk_done:'Marcar como hecha', tk_isdone:'✓ Hecha – reabrir', tk_checklist:'Lista de control', tk_auto:'Se guarda automáticamente.',
+  t_done:'Hecho. ¡Sigue así!', t_open:'Reabierta', t_cl_done:'Todo marcado – tarea hecha',
+  id_h:'Tus ideas', id_ph:'Nueva idea de tema …', id_add:'Añadir', id_count:'Contar literatura', id_pick:'Elegir como tema', id_picked:'Tu tema',
+  id_empty:'Aún no hay ideas. Empieza a escribir, bastan palabras clave.', id_counting:'Contando …', t_topic_set:'Tema elegido',
+  cnt_res:'unos <b>{n}</b> resultados científicos', cnt_low:'muy pocos – nombra el tema de otra forma o amplíalo', cnt_mid:'buena cantidad para un trabajo final', cnt_high:'muchísimos – acota el tema más adelante',
+  cnt_err:'Ahora no se puede contar (sin conexión)', cnt_note:'«Contar literatura» es una estimación aproximada de OpenAlex (título y resumen).',
+  bs_topic:'Tu tema', bs_none:'Aún no has elegido tema. Reúne primero algunas ideas.', bs_go:'Iniciar búsqueda básica', bs_hist:'Tus búsquedas hasta ahora', bs_go_ideas:'Ir a las ideas de tema',
+  ti_l:'Tu título provisional', ti_ph:'p. ej. Marketing en redes sociales y lealtad de marca: una encuesta a estudiantes',
+  tc_len_ok:'Longitud adecuada ({n} palabras)', tc_len_short:'Algo corto ({n} palabras). Un subtítulo puede ayudar.', tc_len_long:'Algo largo ({n} palabras). Acórtalo y pon lo esencial delante.',
+  tc_scope_ok:'Delimitación clara', tc_scope_no:'Falta delimitar: ¿para quién, dónde o con qué método?', tc_vague_ok:'Sin palabras vagas', tc_vague_no:'Mejor sustituye palabras vagas como «aspectos» o «varios»',
+  q_build:'Construir la pregunta', q_x:'¿Qué estudias? (causa u objeto)', q_x_ph:'p. ej. el marketing en redes sociales', q_y:'¿Sobre qué influye? (efecto o resultado)', q_y_ph:'p. ej. la lealtad de marca',
+  q_z:'¿En quién o dónde? (delimitación)', q_z_ph:'p. ej. estudiantes en España', q_sugg:'Sugerencias – pulsa para usar', q_own:'Tu pregunta de investigación', q_own_ph:'¿Cómo …?',
+  q_search:'Buscar literatura para esta pregunta', q_note:'La comprobación usa reglas simples. Una valoración del contenido por IA necesitaría un servidor con clave de API.',
+  qc_mark_ok:'Termina con signo de interrogación', qc_mark_no:'Falta el signo de interrogación al final', qc_open_ok:'Pregunta abierta, no de sí/no', qc_open_no:'Parece una pregunta de sí/no o una afirmación. Mejor empieza con Cómo, Qué, Cuál, Por qué o En qué medida.',
+  qc_len_ok:'Longitud adecuada', qc_len_short:'Muy corta – probablemente aún demasiado general', qc_len_long:'Muy larga – mejor divídela en pregunta principal y subpreguntas',
+  qc_scope_ok:'Delimitación clara', qc_scope_no:'Falta delimitar: ¿para quién, dónde o en qué periodo?', qc_one_ok:'Una pregunta clara', qc_one_no:'Varias preguntas en una – céntrate en una principal',
+  sp_name:'Nombre', sp_name_ph:'p. ej. Prof. Ejemplo', sp_mail:'Correo', sp_chair:'Cátedra o departamento', sp_status:'Estado', sp_s0:'Pendiente', sp_s1:'Solicitado', sp_s2:'Aceptado',
+  sp_tpl:'Plantilla para tu solicitud', sp_copy:'Copiar texto', sp_mailto:'Abrir en el correo', t_copied:'Copiado', t_sup_ok:'Tutor confirmado – tarea hecha',
+  sp_note:'La plantilla usa los datos de tu plan. Léela y adáptala antes de enviarla.',
+  ol_tpl:'Plantilla', ol_apply:'Usar plantilla', ol_apply_yes:'Sí, sustituir índice', ol_apply_q:'Esto sustituye tu índice actual.', ol_h:'Tu índice',
+  ol_total:'Extensión total (palabras)', ol_total_hint:'Orientativo para un {type}: unas {w} palabras. Manda la normativa de tu universidad.', ol_add:'+ Capítulo', ol_copy:'Copiar índice',
+  ol_empty:'Aún no hay índice. Elige arriba una plantilla para empezar.', ol_sum:'{p} % repartido · ≈ {w} palabras', ol_sum_warn:'{p} % repartido – las partes deberían sumar 100 %', ol_col_t:'Capítulo', ol_col_p:'Parte %', ol_new:'Nuevo capítulo',
+  rg_date:'Inscrito el', rg_due_hint:'¿Ha cambiado tu fecha oficial de entrega? Actualízala en «Editar plan».',
+  lt_count:'<b>{n}</b> de unas {g} fuentes guardadas', lt_new:'Nueva búsqueda', lt_q:'Buscar con la pregunta', lt_open:'Abrir bibliografía',
+  ds_pick:'¿Qué método encaja con tu pregunta?', ds_none:'Aún no has elegido método.', ds_go:'Elegir diseño de investigación', ds_your:'Tu método: <b>{m}</b>', ds_change:'cambiar',
+  dr_h:'Progreso de escritura', dr_none:'Crea primero un índice. Luego anotas aquí cuántas palabras tiene cada capítulo.', dr_go_outline:'Ir al índice',
+  dr_total:'<b>{w}</b> de {g} palabras', dr_goal:'Meta ≈ {n} palabras', dr_words:'Palabras', dr_rate:'Para terminar el borrador el {d} necesitas unas <b>{n} palabras al día</b>.', dr_rate_done:'Meta del borrador alcanzada.',
+  dr_hint:'Tu procesador de texto muestra el número de palabras (p. ej. Word: Revisar › Contar palabras).',
+  sc_go:'Comprobar bibliografía', sc_saved:'Las {n} fuentes de tu lista ya están comprobadas porque vienen de la búsqueda.',
+  li_kick:'Literatura', li_h:'Tu bibliografía', li_p:'Todas las fuentes que guardaste en tus búsquedas con «Añadir a mi lista»: {n} de unas {g}.',
+  li_from:'de: {p}', li_empty:'Aún no hay fuentes guardadas. Inicia una búsqueda y pulsa «Añadir a mi lista» en los resultados que encajen.', li_check:'Comprobar tus referencias', li_open:'Abrir'
+});
+
+/* ---------- Art der Arbeit (Richtwerte, maßgeblich ist die Prüfungsordnung) ---------- */
+const TYPES = {
+  ba:{t:{de:'Bachelorarbeit', en:'Bachelor’s thesis', es:'Trabajo de fin de grado'}, tl:{de:'Bachelorarbeit', en:'bachelor’s thesis', es:'trabajo de fin de grado'}, weeks:12, words:12000, src:30},
+  ma:{t:{de:'Masterarbeit', en:'Master’s thesis', es:'Trabajo de fin de máster'}, tl:{de:'Masterarbeit', en:'master’s thesis', es:'trabajo de fin de máster'}, weeks:24, words:22000, src:50},
+  ha:{t:{de:'Haus- oder Seminararbeit', en:'Term or seminar paper', es:'Trabajo de seminario'}, tl:{de:'Hausarbeit', en:'term paper', es:'trabajo de seminario'}, weeks:6, words:5000, src:15}
+};
+
+/* ---------- Die vier Phasen (Ablauf wie im idealtypischen Modell; Zeitanteile wie im 8-Monats-Plan) ---------- */
+const PHASES = [
+  {f:[0,.12], t:{de:'Start', en:'Getting started', es:'Inicio'}, s:{de:'Start', en:'Start', es:'Inicio'}, d:{de:'Thema finden und eingrenzen', en:'Find and narrow down a topic', es:'Encontrar y acotar el tema'}},
+  {f:[.12,.40], t:{de:'Vorbereitung', en:'Preparation', es:'Preparación'}, s:{de:'Vorbereitung', en:'Preparation', es:'Preparación'}, d:{de:'Frage, Betreuung, Gliederung, Anmeldung, Literatur', en:'Question, supervisor, outline, registration, literature', es:'Pregunta, tutor, índice, inscripción, literatura'}},
+  {f:[.40,.88], t:{de:'Bearbeitung', en:'Research & writing', es:'Desarrollo'}, s:{de:'Bearbeitung', en:'Writing', es:'Desarrollo'}, d:{de:'Methode, Theorie, Forschung, Rohfassung', en:'Method, theory, research, first draft', es:'Método, teoría, investigación, borrador'}},
+  {f:[.88,1], t:{de:'Korrektur & Abgabe', en:'Revision & submission', es:'Revisión y entrega'}, s:{de:'Korrektur', en:'Revision', es:'Revisión'}, d:{de:'Prüfen, drucken, abgeben', en:'Check, print, submit', es:'Revisar, imprimir, entregar'}}
+];
+
+/* ---------- Aufgaben: at = Anteil der Gesamtzeit, zu dem die Aufgabe fertig sein sollte ---------- */
+const TASKS = [
+  {id:'topic', ph:0, at:.05, tool:'ideas',
+    t:{de:'Themenideen sammeln', en:'Collect topic ideas', es:'Reunir ideas de tema'},
+    why:{de:'Ein gutes Thema interessiert dich, passt zu deinem Fach und lässt sich in der verfügbaren Zeit bearbeiten. Sammle erst mehrere Ideen, bevor du dich festlegst.', en:'A good topic interests you, fits your field and can be done in the time you have. Collect several ideas before you commit.', es:'Un buen tema te interesa, encaja con tu carrera y se puede trabajar en el tiempo disponible. Reúne varias ideas antes de decidirte.'},
+    tips:{de:['Schau in Vorlesungen, alte Hausarbeiten und Themenausschreibungen der Lehrstühle.','Notiere 3–5 Ideen, auch unfertige.','Prüf mit „Literatur zählen“, ob es genug Forschung gibt.','Wähle die Idee, die dich am meisten interessiert und genug Literatur hat.'],
+          en:['Look at lectures, old term papers and topics posted by chairs.','Write down 3–5 ideas, even rough ones.','Use “Count literature” to see if there is enough research.','Choose the idea that interests you most and has enough literature.'],
+          es:['Revisa asignaturas, trabajos anteriores y temas que ofrecen las cátedras.','Anota 3–5 ideas, aunque estén sin pulir.','Usa «Contar literatura» para ver si hay suficiente investigación.','Elige la idea que más te interese y tenga suficiente literatura.']}},
+  {id:'basic', ph:0, at:.09, tool:'basic',
+    t:{de:'Grundrecherche', en:'Background search', es:'Búsqueda básica'},
+    why:{de:'Mit einer ersten Suche siehst du, was es zu deinem Thema schon gibt, welche Begriffe die Forschung benutzt und wo noch Lücken sind.', en:'A first search shows what already exists on your topic, which terms researchers use and where the gaps are.', es:'Una primera búsqueda muestra qué existe ya sobre tu tema, qué términos usa la investigación y dónde hay huecos.'},
+    tips:{de:['Lies zuerst Überblicksartikel (Reviews) und die meistzitierten Papers.','Notiere Fachbegriffe, die immer wieder vorkommen. Sie helfen bei späteren Suchen.','Achte darauf, welche Fragen offen bleiben. Dort liegt oft deine Forschungslücke.'],
+          en:['Read review articles and the most cited papers first.','Note technical terms that keep coming up. They help in later searches.','Watch for questions that remain open. That is often where your research gap is.'],
+          es:['Lee primero artículos de revisión y los papers más citados.','Anota los términos técnicos que se repiten. Te ayudarán en búsquedas posteriores.','Fíjate en las preguntas que quedan abiertas. Ahí suele estar tu hueco de investigación.']}},
+  {id:'title', ph:0, at:.12, tool:'title',
+    t:{de:'Arbeitstitel formulieren', en:'Write a working title', es:'Formular el título provisional'},
+    why:{de:'Der Arbeitstitel grenzt dein Thema ein. Er darf sich später noch ändern, hilft aber jetzt bei Betreuung und Anmeldung.', en:'The working title narrows your topic. It may still change later, but it helps now with your supervisor and registration.', es:'El título provisional delimita tu tema. Puede cambiar más adelante, pero ahora ayuda con el tutor y la inscripción.'},
+    tips:{de:['Bewährt: Der Haupttitel nennt das Thema, der Untertitel die Eingrenzung oder Methode.','Vermeide Abkürzungen und Wörter, die nur Insider verstehen.','Lies den Titel laut vor: Versteht jemand aus deinem Studiengang sofort, worum es geht?'],
+          en:['Proven pattern: the main title names the topic, the subtitle the scope or method.','Avoid abbreviations and insider words.','Read the title out loud: would someone from your programme get it straight away?'],
+          es:['Funciona bien: el título nombra el tema y el subtítulo la delimitación o el método.','Evita abreviaturas y palabras que solo entiendan expertos.','Lee el título en voz alta: ¿alguien de tu carrera lo entiende al instante?']}},
+  {id:'question', ph:1, at:.16, tool:'question',
+    t:{de:'Forschungsfrage formulieren', en:'Formulate the research question', es:'Formular la pregunta de investigación'},
+    why:{de:'Die Forschungsfrage ist das Herz deiner Arbeit. Alles in der Arbeit dient dazu, sie zu beantworten, und im Fazit beantwortest du sie.', en:'The research question is the heart of your thesis. Everything in it serves to answer it, and your conclusion does.', es:'La pregunta de investigación es el corazón de tu trabajo. Todo sirve para responderla, y la conclusión la responde.'},
+    tips:{de:['Offene Frage mit Wie, Welche, Inwiefern oder Warum, keine Ja-/Nein-Frage.','Grenze ein: Für wen, wo, in welchem Zeitraum?','Sie muss mit deinen Mitteln und in deiner Zeit beantwortbar sein.'],
+          en:['An open question with How, What, Which, Why or To what extent, not yes/no.','Narrow it: for whom, where, in which period?','It must be answerable with your means and in your time.'],
+          es:['Pregunta abierta con Cómo, Qué, Cuál, Por qué o En qué medida, no de sí/no.','Delimítala: ¿para quién, dónde, en qué periodo?','Debe poder responderse con tus medios y en tu tiempo.']}},
+  {id:'sup', ph:1, at:.19, tool:'sup',
+    t:{de:'Betreuer:in finden', en:'Find a supervisor', es:'Encontrar tutor/a'},
+    why:{de:'Die Betreuung begleitet deine Arbeit und bewertet sie meist auch. Frag früh an, denn beliebte Lehrstühle sind schnell voll.', en:'Your supervisor guides your thesis and usually grades it too. Ask early, popular chairs fill up quickly.', es:'Tu tutor/a acompaña tu trabajo y normalmente también lo evalúa. Pregunta pronto: las cátedras populares se llenan rápido.'},
+    tips:{de:['Bereite 1–2 Themenideen und eine erste Forschungsfrage vor.','Schreib kurz und konkret: Thema, Art der Arbeit, gewünschter Zeitraum.','Kläre im ersten Gespräch Erwartungen, Umfang, Zitierstil und Termine für Rückmeldungen.'],
+          en:['Prepare 1–2 topic ideas and a first research question.','Keep it short and specific: topic, type of thesis, planned period.','In the first meeting, clarify expectations, length, citation style and feedback dates.'],
+          es:['Prepara 1–2 ideas de tema y una primera pregunta de investigación.','Sé breve y concreto: tema, tipo de trabajo, periodo previsto.','En la primera reunión aclara expectativas, extensión, estilo de citas y fechas de revisión.']}},
+  {id:'outline', ph:1, at:.24, tool:'outline',
+    t:{de:'Gliederung erstellen', en:'Create an outline', es:'Crear el índice'},
+    why:{de:'Die Gliederung ist dein Grobkonzept. Sie zeigt den roten Faden und hilft dir, Umfang und Zeit pro Kapitel zu planen.', en:'The outline is your rough concept. It shows the common thread and helps you plan length and time per chapter.', es:'El índice es tu esquema general. Muestra el hilo conductor y te ayuda a planificar extensión y tiempo por capítulo.'},
+    tips:{de:['Wähle eine Vorlage passend zu deiner Methode und pass sie an.','Jedes Kapitel sollte zur Antwort auf deine Forschungsfrage beitragen.','Besprich die Gliederung mit deiner Betreuung, bevor du viel schreibst.'],
+          en:['Pick a template that fits your method and adapt it.','Every chapter should help answer your research question.','Discuss the outline with your supervisor before writing a lot.'],
+          es:['Elige una plantilla según tu método y adáptala.','Cada capítulo debe ayudar a responder tu pregunta.','Comenta el índice con tu tutor/a antes de escribir mucho.']}},
+  {id:'register', ph:1, at:.27, tool:'register',
+    t:{de:'Arbeit anmelden', en:'Register your thesis', es:'Inscribir el trabajo'},
+    why:{de:'Mit der Anmeldung beim Prüfungsamt beginnt meist die offizielle Bearbeitungszeit. Ab dann läuft die Abgabefrist.', en:'Registering with the examination office usually starts the official working period. From then on, the deadline runs.', es:'Con la inscripción oficial suele empezar el plazo oficial. Desde ese momento corre la fecha de entrega.'},
+    tips:{de:['Fristen und Formulare stehen in deiner Prüfungsordnung oder beim Prüfungsamt.','Meist brauchst du Titel, Betreuung und Unterschriften.','Trag danach das offizielle Abgabedatum im Plan ein.'],
+          en:['Deadlines and forms are in your examination regulations or at the examination office.','You usually need the title, a supervisor and signatures.','Afterwards, enter the official due date in your plan.'],
+          es:['Plazos y formularios están en tu normativa o en la secretaría.','Normalmente necesitas título, tutor/a y firmas.','Después, pon la fecha oficial de entrega en tu plan.']},
+    cl:{de:['Prüfungsordnung gelesen (Umfang, Fristen, Form)','Anmeldeformular ausgefüllt','Unterschrift der Betreuung','Beim Prüfungsamt eingereicht','Offizielles Abgabedatum im Plan eingetragen'],
+        en:['Read the examination regulations (length, deadlines, format)','Filled in the registration form','Got the supervisor’s signature','Submitted to the examination office','Entered the official due date in the plan'],
+        es:['Normativa leída (extensión, plazos, formato)','Formulario de inscripción rellenado','Firma del tutor/a','Entregado en secretaría','Fecha oficial de entrega anotada en el plan']}},
+  {id:'lit', ph:1, at:.40, tool:'lit',
+    t:{de:'Literaturrecherche', en:'Literature search', es:'Búsqueda de literatura'},
+    why:{de:'Jetzt suchst du gezielt und ausführlich. Ziel ist eine solide Grundlage aus wissenschaftlichen Quellen für Theorie und Methode.', en:'Now you search in a focused, thorough way. The goal is a solid base of scholarly sources for theory and method.', es:'Ahora buscas de forma dirigida y a fondo. El objetivo es una base sólida de fuentes científicas para teoría y método.'},
+    tips:{de:['Such mit deiner Forschungsfrage und mit den Fachbegriffen aus der Grundrecherche.','Nutze die Literaturverzeichnisse guter Papers (Schneeballsystem).','Speichere passende Quellen mit „Zu meiner Liste“. Sie landen in deinem Literaturverzeichnis.'],
+          en:['Search with your research question and the terms from your background search.','Use the reference lists of good papers (snowballing).','Save fitting sources with “Add to my list”. They go into your bibliography.'],
+          es:['Busca con tu pregunta y con los términos de la búsqueda básica.','Usa la bibliografía de buenos papers (bola de nieve).','Guarda las fuentes útiles con «Añadir a mi lista». Van a tu bibliografía.']}},
+  {id:'design', ph:2, at:.46, tool:'design',
+    t:{de:'Forschungsdesign wählen', en:'Choose a research design', es:'Elegir el diseño de investigación'},
+    why:{de:'Das Forschungsdesign legt fest, wie du deine Frage beantwortest: mit welcher Methode, welchen Daten und welchem Vorgehen.', en:'The research design sets out how you answer your question: which method, which data and which procedure.', es:'El diseño de investigación define cómo respondes tu pregunta: con qué método, qué datos y qué procedimiento.'},
+    tips:{de:['Die Methode folgt aus der Frage, nicht umgekehrt.','Plane realistisch: Zugang zu Teilnehmenden, Zeit für die Auswertung.','Begründe deine Wahl in der Arbeit mit Methodenliteratur.'],
+          en:['The method follows from the question, not the other way round.','Plan realistically: access to participants, time for analysis.','Justify your choice in the thesis with methods literature.'],
+          es:['El método se deriva de la pregunta, no al revés.','Planifica con realismo: acceso a participantes, tiempo de análisis.','Justifica tu elección con literatura metodológica.']}},
+  {id:'theory', ph:2, at:.60, tool:'litlink',
+    t:{de:'Theorieteil schreiben', en:'Write the theory chapter', es:'Escribir el marco teórico'},
+    why:{de:'Im Theorieteil erklärst du die wichtigsten Begriffe, Theorien und den Forschungsstand. Er ist die Grundlage für deine eigene Untersuchung.', en:'The theory chapter explains key terms, theories and the state of research. It is the basis for your own study.', es:'En el marco teórico explicas los conceptos clave, las teorías y el estado de la cuestión. Es la base de tu propio estudio.'},
+    tips:{de:['Ordne nach Themen, nicht nach Quellen.','Schreib nur, was du für deine Frage brauchst.','Belege jede Aussage, die nicht von dir stammt.'],
+          en:['Organise by themes, not by sources.','Only write what you need for your question.','Cite every statement that is not your own.'],
+          es:['Ordena por temas, no por fuentes.','Escribe solo lo que necesitas para tu pregunta.','Cita cada afirmación que no sea tuya.']},
+    cl:{de:['Zentrale Begriffe definiert','Passende Theorien oder Modelle vorgestellt','Forschungsstand zusammengefasst','Forschungslücke oder Hypothesen abgeleitet','Alle Aussagen mit Quellen belegt'],
+        en:['Defined key terms','Presented fitting theories or models','Summarised the state of research','Derived the research gap or hypotheses','Backed every statement with sources'],
+        es:['Conceptos clave definidos','Teorías o modelos adecuados presentados','Estado de la cuestión resumido','Hueco de investigación o hipótesis derivados','Todas las afirmaciones respaldadas con fuentes']}},
+  {id:'empirics', ph:2, at:.75, tool:'methodnote',
+    t:{de:'Daten erheben und auswerten', en:'Collect and analyse data', es:'Recoger y analizar datos'},
+    why:{de:'Hier führst du deine Untersuchung durch: Instrument vorbereiten, testen, Daten erheben und auswerten.', en:'This is where you carry out your study: prepare the instrument, test it, collect and analyse the data.', es:'Aquí realizas tu estudio: preparar el instrumento, probarlo, recoger y analizar los datos.'},
+    tips:{de:['Mach immer einen Pretest mit 2–3 Personen.','Dokumentiere jeden Schritt. Das brauchst du für den Methodenteil.','Plane für die Auswertung mehr Zeit ein, als du denkst.'],
+          en:['Always run a pretest with 2–3 people.','Document every step. You need it for the method chapter.','Plan more time for analysis than you think.'],
+          es:['Haz siempre una prueba piloto con 2–3 personas.','Documenta cada paso. Lo necesitarás para el capítulo de método.','Reserva para el análisis más tiempo del que crees.']},
+    cl:{de:['Instrument erstellt (z. B. Fragebogen oder Interviewleitfaden)','Pretest gemacht und angepasst','Daten erhoben','Daten aufbereitet','Ausgewertet und Ergebnisse festgehalten'],
+        en:['Created the instrument (e.g. questionnaire or interview guide)','Ran a pretest and adjusted','Collected the data','Prepared the data','Analysed and recorded the results'],
+        es:['Instrumento creado (p. ej. cuestionario o guion de entrevista)','Prueba piloto hecha y ajustada','Datos recogidos','Datos preparados','Analizado y resultados anotados']},
+    alt:{t:{de:'Literatur systematisch auswerten', en:'Analyse the literature systematically', es:'Analizar la literatura de forma sistemática'},
+         cl:{de:['Suchstrategie und Auswahlkriterien festgelegt','Quellen gesucht und ausgewählt','Quellen in einer Tabelle ausgewertet','Ergebnisse nach Themen zusammengefasst'],
+             en:['Defined search strategy and selection criteria','Searched and selected sources','Analysed sources in a table','Summarised results by theme'],
+             es:['Estrategia de búsqueda y criterios definidos','Fuentes buscadas y seleccionadas','Fuentes analizadas en una tabla','Resultados resumidos por temas']}}},
+  {id:'draft', ph:2, at:.88, tool:'draft',
+    t:{de:'Rohfassung schreiben', en:'Write the first draft', es:'Escribir el borrador'},
+    why:{de:'Schreib zuerst eine vollständige Rohfassung. Perfekt wird sie erst in der Korrektur.', en:'Write a complete first draft first. It only becomes perfect during revision.', es:'Escribe primero un borrador completo. Se perfecciona en la revisión.'},
+    tips:{de:['Schreib jeden Tag ein Stück, auch wenn es wenig ist.','Beginne mit dem Kapitel, das dir am leichtesten fällt, oft dem Methodenteil.','Einleitung und Fazit schreibst du am besten zum Schluss.'],
+          en:['Write a bit every day, even if it is little.','Start with the easiest chapter, often the method chapter.','Write the introduction and conclusion last.'],
+          es:['Escribe un poco cada día, aunque sea poco.','Empieza por el capítulo más fácil, a menudo el de método.','La introducción y la conclusión, mejor al final.']}},
+  {id:'review', ph:3, at:.95,
+    t:{de:'Inhalt und Form prüfen', en:'Check content and form', es:'Revisar contenido y forma'},
+    why:{de:'Mit etwas Abstand findest du Lücken im roten Faden und formale Fehler. Plane dafür etwa drei Wochen ein.', en:'With some distance you find gaps in the common thread and formal errors. Plan about three weeks for this.', es:'Con algo de distancia encuentras huecos en el hilo conductor y errores formales. Reserva unas tres semanas.'},
+    tips:{de:['Lass die Arbeit ein paar Tage liegen, bevor du korrigierst.','Lies einmal nur auf Inhalt, einmal nur auf Form.','Bitte jemanden aus deinem Umfeld ums Gegenlesen.'],
+          en:['Let the thesis rest for a few days before revising.','Read once for content only, once for form only.','Ask someone you know to proofread.'],
+          es:['Deja reposar el trabajo unos días antes de corregir.','Lee una vez solo el contenido y otra solo la forma.','Pide a alguien de tu entorno que lo revise.']},
+    cl:{de:['Forschungsfrage im Fazit klar beantwortet','Einleitung und Fazit passen zusammen','Roter Faden: jedes Kapitel führt zum nächsten','Zitierweise einheitlich (z. B. APA)','Jede zitierte Quelle steht im Literaturverzeichnis und umgekehrt','Abbildungen und Tabellen nummeriert und beschriftet','Formvorgaben eingehalten (Ränder, Schrift, Zeilenabstand)','Rechtschreibung und Grammatik geprüft','Von einer anderen Person gegengelesen','Eigenständigkeitserklärung eingefügt'],
+        en:['Research question clearly answered in the conclusion','Introduction and conclusion match','Common thread: each chapter leads to the next','Consistent citation style (e.g. APA)','Every cited source is in the bibliography and vice versa','Figures and tables numbered and captioned','Format rules followed (margins, font, line spacing)','Spelling and grammar checked','Proofread by another person','Declaration of authorship included'],
+        es:['Pregunta respondida claramente en la conclusión','Introducción y conclusión encajan','Hilo conductor: cada capítulo lleva al siguiente','Estilo de citas uniforme (p. ej. APA)','Cada fuente citada está en la bibliografía y al revés','Figuras y tablas numeradas y con título','Normas de formato cumplidas (márgenes, letra, interlineado)','Ortografía y gramática revisadas','Revisado por otra persona','Declaración de autoría incluida']}},
+  {id:'sources', ph:3, at:.96, tool:'sources',
+    t:{de:'Literaturangaben prüfen', en:'Check your references', es:'Comprobar las referencias'},
+    why:{de:'Falsche oder nicht existierende Literaturangaben fallen in der Bewertung schnell auf. Prüf dein Verzeichnis, bevor du abgibst.', en:'Wrong or non-existent references are noticed quickly when grading. Check your bibliography before you submit.', es:'Las referencias erróneas o inexistentes se notan rápido al evaluar. Comprueba tu bibliografía antes de entregar.'},
+    tips:{de:['Kopier dein Literaturverzeichnis aus deinem Dokument, eine Angabe pro Zeile.','PaperScout sucht jede Angabe und zeigt, ob es sie wirklich gibt.','Korrigiere Tippfehler in Titeln, Jahren und DOIs.'],
+          en:['Copy the bibliography from your document, one reference per line.','PaperScout looks up every reference and shows whether it really exists.','Fix typos in titles, years and DOIs.'],
+          es:['Copia la bibliografía de tu documento, una referencia por línea.','PaperScout busca cada referencia y muestra si existe de verdad.','Corrige erratas en títulos, años y DOI.']}},
+  {id:'print', ph:3, at:.98,
+    t:{de:'Drucken und binden', en:'Print and bind', es:'Imprimir y encuadernar'},
+    why:{de:'Copyshops sind kurz vor Abgabefristen voll. Plane das etwa eine Woche vorher ein.', en:'Print shops are busy right before deadlines. Plan this about a week ahead.', es:'Las copisterías se llenan justo antes de los plazos. Planifícalo una semana antes.'},
+    tips:{de:['Prüf vorher, ob überhaupt gedruckt abgegeben werden muss.','Kontrolliere das PDF Seite für Seite, besonders Abbildungen und Seitenzahlen.'],
+          en:['Check first whether a printed copy is required at all.','Check the PDF page by page, especially figures and page numbers.'],
+          es:['Comprueba antes si hace falta entregar en papel.','Revisa el PDF página a página, sobre todo figuras y números de página.']},
+    cl:{de:['Anzahl der Exemplare und Bindung laut Prüfungsordnung geklärt','Finales PDF erstellt und vollständig durchgesehen','Termin im Copyshop reserviert','Gedruckte Exemplare kontrolliert'],
+        en:['Number of copies and binding clarified per regulations','Final PDF created and fully checked','Booked a slot at the print shop','Checked the printed copies'],
+        es:['Número de ejemplares y encuadernación aclarados según la normativa','PDF final creado y revisado entero','Cita en la copistería reservada','Ejemplares impresos revisados']}},
+  {id:'submit', ph:3, at:1,
+    t:{de:'Abgeben', en:'Submit', es:'Entregar'},
+    why:{de:'Geschafft! Halte dich genau an die Vorgaben, wie und wo abgegeben wird.', en:'You made it! Follow the rules on how and where to submit exactly.', es:'¡Lo lograste! Sigue al pie de la letra cómo y dónde se entrega.'},
+    tips:{de:['Gib nicht erst in letzter Minute ab. Technik und Öffnungszeiten können überraschen.','Heb die Abgabebestätigung gut auf.'],
+          en:['Don’t submit at the last minute. Technology and opening hours can surprise you.','Keep the submission confirmation safe.'],
+          es:['No entregues en el último minuto. La tecnología y los horarios pueden sorprender.','Guarda bien el justificante de entrega.']},
+    cl:{de:['Gedruckte Exemplare abgegeben (falls verlangt)','Digitale Fassung hochgeladen (falls verlangt)','Abgabebestätigung erhalten','Sicherungskopie aller Dateien gemacht'],
+        en:['Handed in printed copies (if required)','Uploaded the digital version (if required)','Received the submission confirmation','Made a backup of all files'],
+        es:['Ejemplares impresos entregados (si se piden)','Versión digital subida (si se pide)','Justificante de entrega recibido','Copia de seguridad de todos los archivos']}},
+  {id:'defense', ph:3, at:null, opt:true,
+    t:{de:'Verteidigung vorbereiten', en:'Prepare the defence', es:'Preparar la defensa'},
+    why:{de:'Viele Studiengänge verlangen ein Kolloquium. Dort stellst du deine Arbeit kurz vor und beantwortest Fragen.', en:'Many programmes require an oral defence. You present your thesis briefly and answer questions.', es:'Muchas carreras exigen una defensa oral. Presentas tu trabajo brevemente y respondes preguntas.'},
+    tips:{de:['Konzentrier dich auf Frage, Vorgehen, Ergebnisse und Grenzen.','Übe laut und mit Uhr.'],
+          en:['Focus on question, approach, results and limitations.','Practise out loud with a timer.'],
+          es:['Céntrate en pregunta, método, resultados y limitaciones.','Ensaya en voz alta y con reloj.']},
+    cl:{de:['Präsentation erstellt (meist 10–20 Minuten)','Kernergebnisse und Grenzen der Arbeit klar benannt','Mögliche Fragen gesammelt und Antworten überlegt','Probelauf mit Zeitmessung gemacht'],
+        en:['Created the presentation (usually 10–20 minutes)','Clearly stated key results and limitations','Collected likely questions and prepared answers','Did a timed rehearsal'],
+        es:['Presentación creada (normalmente 10–20 minutos)','Resultados clave y limitaciones bien explicados','Posibles preguntas reunidas y respuestas pensadas','Ensayo cronometrado hecho']}}
+];
+
+/* ---------- Werkzeug-Inhalte ---------- */
+const METHODS = [
+  {id:'review', t:{de:'Literaturarbeit', en:'Literature review', es:'Revisión de literatura'}, s:{de:'Vorhandene Studien systematisch auswerten', en:'Systematically analyse existing studies', es:'Analizar estudios existentes de forma sistemática'},
+    d:{de:'Passt, wenn es schon viele Studien gibt und du sie ordnen, vergleichen oder zusammenfassen willst. Wichtig sind eine klare Suchstrategie und feste Auswahlkriterien.', en:'Fits when many studies exist and you want to organise, compare or summarise them. A clear search strategy and fixed selection criteria are key.', es:'Encaja si ya hay muchos estudios y quieres ordenarlos, compararlos o resumirlos. Son clave una estrategia de búsqueda clara y criterios de selección fijos.'}},
+  {id:'qual', t:{de:'Interviews (qualitativ)', en:'Interviews (qualitative)', es:'Entrevistas (cualitativo)'}, s:{de:'Tiefe Einblicke von wenigen Personen', en:'Deep insights from a few people', es:'Visión profunda de pocas personas'},
+    d:{de:'Passt für Wie- und Warum-Fragen, wenn du Erfahrungen oder Gründe verstehen willst. Typisch sind 6–15 Interviews mit Leitfaden, ausgewertet z. B. mit qualitativer Inhaltsanalyse.', en:'Fits How and Why questions when you want to understand experiences or reasons. Typically 6–15 guided interviews, analysed e.g. with qualitative content analysis.', es:'Encaja con preguntas de Cómo y Por qué, para entender experiencias o motivos. Suelen ser 6–15 entrevistas con guion, analizadas p. ej. con análisis de contenido cualitativo.'}},
+  {id:'survey', t:{de:'Umfrage (quantitativ)', en:'Survey (quantitative)', es:'Encuesta (cuantitativo)'}, s:{de:'Zusammenhänge bei vielen Personen messen', en:'Measure relationships across many people', es:'Medir relaciones en muchas personas'},
+    d:{de:'Passt, wenn du Zusammenhänge oder Unterschiede messen willst. Typisch ist ein Fragebogen mit geprüften Skalen, oft mit 100 oder mehr Antworten und statistischer Auswertung.', en:'Fits when you want to measure relationships or differences. Typically a questionnaire with validated scales, often 100+ responses and statistical analysis.', es:'Encaja si quieres medir relaciones o diferencias. Suele ser un cuestionario con escalas validadas, a menudo con 100 o más respuestas y análisis estadístico.'}},
+  {id:'exp', t:{de:'Experiment', en:'Experiment', es:'Experimento'}, s:{de:'Ursache und Wirkung testen', en:'Test cause and effect', es:'Probar causa y efecto'},
+    d:{de:'Passt, wenn du eine Wirkung ursächlich prüfen willst. Du vergleichst Gruppen, die sich nur in einem Merkmal unterscheiden. Aufwendig, aber sehr aussagekräftig.', en:'Fits when you want to test an effect causally. You compare groups that differ in only one feature. Demanding, but very conclusive.', es:'Encaja si quieres comprobar un efecto de forma causal. Comparas grupos que solo difieren en una característica. Exigente, pero muy concluyente.'}},
+  {id:'case', t:{de:'Fallstudie', en:'Case study', es:'Estudio de caso'}, s:{de:'Einen oder wenige Fälle genau untersuchen', en:'Examine one or a few cases in depth', es:'Examinar uno o pocos casos a fondo'},
+    d:{de:'Passt, wenn du ein Unternehmen, Projekt oder Ereignis im Detail verstehen willst. Kombiniert oft Dokumente, Interviews und Kennzahlen.', en:'Fits when you want to understand a company, project or event in detail. Often combines documents, interviews and figures.', es:'Encaja si quieres entender una empresa, proyecto o suceso en detalle. Suele combinar documentos, entrevistas y cifras.'}},
+  {id:'data', t:{de:'Sekundärdaten', en:'Secondary data', es:'Datos secundarios'}, s:{de:'Vorhandene Daten neu auswerten', en:'Re-analyse existing data', es:'Reanalizar datos existentes'},
+    d:{de:'Passt, wenn es passende Daten schon gibt, z. B. Statistiken, Geschäftsberichte oder öffentliche Datensätze. Du sparst die Erhebung, bist aber an die Daten gebunden.', en:'Fits when suitable data already exist, e.g. statistics, annual reports or public datasets. You skip data collection but depend on the data.', es:'Encaja si ya existen datos adecuados, p. ej. estadísticas, informes anuales o bases públicas. Te ahorras la recogida, pero dependes de los datos.'}}
+];
+const OUTLINES = {
+  emp:{t:{de:'Empirische Arbeit', en:'Empirical thesis', es:'Trabajo empírico'}, ch:[
+    [{de:'Einleitung', en:'Introduction', es:'Introducción'},10], [{de:'Theoretische Grundlagen', en:'Theoretical background', es:'Marco teórico'},25],
+    [{de:'Forschungsstand und Hypothesen', en:'State of research and hypotheses', es:'Estado de la cuestión e hipótesis'},10], [{de:'Methode', en:'Method', es:'Método'},15],
+    [{de:'Ergebnisse', en:'Results', es:'Resultados'},20], [{de:'Diskussion', en:'Discussion', es:'Discusión'},15], [{de:'Fazit', en:'Conclusion', es:'Conclusión'},5]]},
+  lit:{t:{de:'Literaturarbeit', en:'Literature review', es:'Revisión de literatura'}, ch:[
+    [{de:'Einleitung', en:'Introduction', es:'Introducción'},10], [{de:'Begriffe und Grundlagen', en:'Key terms and background', es:'Conceptos y fundamentos'},20],
+    [{de:'Vorgehen der Literaturauswahl', en:'Literature selection approach', es:'Procedimiento de selección'},10], [{de:'Ergebnisse der Literaturanalyse', en:'Findings of the literature analysis', es:'Resultados del análisis'},35],
+    [{de:'Diskussion', en:'Discussion', es:'Discusión'},15], [{de:'Fazit', en:'Conclusion', es:'Conclusión'},10]]},
+  theo:{t:{de:'Theoretische Arbeit', en:'Theoretical thesis', es:'Trabajo teórico'}, ch:[
+    [{de:'Einleitung', en:'Introduction', es:'Introducción'},10], [{de:'Begriffe und Grundlagen', en:'Key terms and background', es:'Conceptos y fundamentos'},20],
+    [{de:'Hauptteil: Analyse', en:'Main part: analysis', es:'Parte principal: análisis'},45], [{de:'Diskussion', en:'Discussion', es:'Discusión'},15], [{de:'Fazit', en:'Conclusion', es:'Conclusión'},10]]}
+};
+const STAGES = [
+  {t:{de:'Ich fange gerade an', en:'I’m just starting', es:'Estoy empezando'}, done:[]},
+  {t:{de:'Ich habe schon ein Thema', en:'I already have a topic', es:'Ya tengo tema'}, done:['topic','basic']},
+  {t:{de:'Thema, Betreuung und Anmeldung stehen', en:'Topic, supervisor and registration are done', es:'Tema, tutor e inscripción listos'}, done:['topic','basic','title','question','sup','outline','register']},
+  {t:{de:'Ich schreibe schon', en:'I’m already writing', es:'Ya estoy escribiendo'}, done:['topic','basic','title','question','sup','outline','register','lit','design','theory']}
+];
+const Q_TPL = {
+  de:{z:['Wie beeinflusst {x} {y} bei {z}?','Inwiefern hängt {y} bei {z} mit {x} zusammen?','Welche Faktoren von {x} wirken sich auf {y} bei {z} aus?'],
+      n:['Wie beeinflusst {x} {y}?','Inwiefern hängt {y} mit {x} zusammen?','Welche Faktoren von {x} wirken sich auf {y} aus?']},
+  en:{z:['How does {x} influence {y} among {z}?','To what extent is {x} related to {y} among {z}?','Which aspects of {x} affect {y} among {z}?'],
+      n:['How does {x} influence {y}?','To what extent is {x} related to {y}?','Which aspects of {x} affect {y}?']},
+  es:{z:['¿Cómo influye {x} en {y} en {z}?','¿En qué medida se relaciona {x} con {y} en {z}?','¿Qué factores de {x} afectan a {y} en {z}?'],
+      n:['¿Cómo influye {x} en {y}?','¿En qué medida se relaciona {x} con {y}?','¿Qué factores de {x} afectan a {y}?']}
+};
+const MAIL = {
+  de:{subj:'Anfrage Betreuung {type}: {topic}', hi:'Guten Tag{name},', intro:'ich studiere {field} und möchte meine {type} im Zeitraum {from} bis {to} schreiben. Mein Thema ist „{topic}“.', intro0:'ich möchte meine {type} im Zeitraum {from} bis {to} schreiben. Mein Thema ist „{topic}“.',
+      q:'Meine vorläufige Forschungsfrage lautet: „{q}“', ask:'Ich würde mich sehr freuen, wenn Sie die Betreuung übernehmen. Gern stelle ich Ihnen meine Idee in einem kurzen Gespräch oder in Ihrer Sprechstunde vor.', bye:'Mit freundlichen Grüßen'},
+  en:{subj:'Supervision request – {type}: {topic}', hi:'Dear{name},', intro:'I am studying {field} and would like to write my {type} between {from} and {to}. My topic is “{topic}”.', intro0:'I would like to write my {type} between {from} and {to}. My topic is “{topic}”.',
+      q:'My preliminary research question is: “{q}”', ask:'I would be very grateful if you could supervise my thesis. I would be happy to present my idea in a short meeting or during your office hours.', bye:'Kind regards'},
+  es:{subj:'Solicitud de tutoría – {type}: {topic}', hi:'Buenos días{name}:', intro:'estudio {field} y me gustaría realizar mi {type} entre el {from} y el {to}. Mi tema es «{topic}».', intro0:'me gustaría realizar mi {type} entre el {from} y el {to}. Mi tema es «{topic}».',
+      q:'Mi pregunta de investigación provisional es: «{q}»', ask:'Me encantaría que usted dirigiera mi trabajo. Con gusto le presento mi idea en una breve reunión o en su horario de tutorías.', bye:'Un cordial saludo'}
+};
+const ICO_HOME = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
+const ICO_BOOK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2"/><path d="M8 7h8"/></svg>';
+
+/* ---------- Speichern ---------- */
+const THESIS_KEY = 'ps4_thesis';
+let thesis = null, curTask = null, sf = null, resetAsk = false, olTpl = null, olConfirm = false, qSugg = [];
+function loadThesis(){
+  try{ thesis = JSON.parse(localStorage.getItem(THESIS_KEY) || 'null'); }catch(e){ thesis = null; }
+  if(thesis){ ['done','notes','checks'].forEach(k=>{ thesis[k] = thesis[k] || {}; }); thesis.ideas = thesis.ideas || []; thesis.outline = thesis.outline || []; }
+}
+function saveThesis(){ try{ localStorage.setItem(THESIS_KEY, JSON.stringify(thesis)); }catch(e){} }
+
+/* ---------- Datum und Zahlen ---------- */
+function dParse(s){ const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); }
+function dIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function today0(){ const d = new Date(); d.setHours(0,0,0,0); return d; }
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+function daysBetween(a, b){ return Math.round((b - a) / 864e5); }
+function dFmt(d, long){ return d.toLocaleDateString(L, long ? {day:'numeric', month:'long', year:'numeric'} : {day:'numeric', month:'short'}); }
+function fmtN(n){ return Number(n||0).toLocaleString(L); }
+function pct(a, b){ return b ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0; }
+function fill(s, vars){ for(const k in vars) s = s.split('{'+k+'}').join(vars[k]); return s; }
+
+/* ---------- Plan berechnen ---------- */
+function atDate(f){ const a = dParse(thesis.start), b = dParse(thesis.due); return addDays(a, Math.round(f * daysBetween(a, b))); }
+function taskDue(tk){ return tk.at==null ? null : atDate(tk.at); }
+function useAlt(tk){ return tk.alt && thesis && thesis.method==='review'; }
+function taskT(tk){ return tx(useAlt(tk) ? tk.alt.t : tk.t); }
+function taskCl(tk){ return useAlt(tk) ? tk.alt.cl : tk.cl; }
+function isDone(tk){ return !!thesis.done[tk.id]; }
+function progress(){ const l = TASKS.filter(x=>!x.opt), d = l.filter(isDone).length; return {d, n:l.length, pct:pct(d, l.length)}; }
+function phaseTasks(i){ return TASKS.filter(x=>x.ph===i); }
+function phaseCount(i){ const l = phaseTasks(i).filter(x=>!x.opt); return {d:l.filter(isDone).length, n:l.length}; }
+function curPhase(){ const tk = TASKS.find(x=>!x.opt && !isDone(x)); return tk ? tk.ph : -1; }
+function phaseState(i){ const c = phaseCount(i); return c.d===c.n ? 'done' : i===curPhase() ? 'now' : ''; }
+function dueInfo(tk){
+  const d = taskDue(tk);
+  if(!d) return {txt:t('due_after'), cls:''};
+  if(isDone(tk)) return {txt:t('due_done'), cls:''};
+  const n = daysBetween(today0(), d);
+  if(n < 0) return {txt: n===-1 ? t('due_late1') : t('due_late',{n:-n}), cls:'late'};
+  if(n === 0) return {txt:t('due_today'), cls:'soon'};
+  if(n === 1) return {txt:t('due_tom'), cls:'soon'};
+  if(n <= 7) return {txt:t('due_in',{n}), cls:'soon'};
+  return {txt:t('due_at',{d:dFmt(d)}), cls:''};
+}
+function typeOf(){ return TYPES[thesis.type] || TYPES.ba; }
+function srcGoal(){ return typeOf().src; }
+function totalWords(){ return +thesis.words || typeOf().words; }
+function chGoal(c){ return Math.round((+c.p||0) / 100 * totalWords() / 50) * 50; }
+function wordsWritten(){ return thesis.outline.reduce((a,c)=>a + (+c.w||0), 0); }
+
+/* Alle gespeicherten Quellen aus allen Recherchen (ohne Doppelte) */
+function allSaved(){
+  const seen = new Set(), out = [];
+  projects.forEach(pr=>(pr.watch||[]).forEach(id=>{
+    const x = pr.papers.find(p=>p.id===id); if(!x) return;
+    const k = x.doi ? 'doi:'+String(x.doi).toLowerCase() : 't:'+normText(x.title);
+    if(seen.has(k)) return; seen.add(k); out.push({x, pr});
+  }));
+  return out;
+}
+
+/* ---------- Navigation ---------- */
+function goHome(){ if(running) return; show(thesis ? 'home' : 'setup', false); }
+function goPhase(i){
+  goHome();
+  requestAnimationFrame(()=>{ const d = document.getElementById('ph'+i); if(d){ d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); } });
+}
+function openTask(id){ if(!TASKS.some(x=>x.id===id)) return; curTask = id; olConfirm = false; show('task'); }
+function openLit(){ show('lit'); }
+function openSetup(){ sf = null; resetAsk = false; show('setup'); }
+function newSearch(){ if(running) return; newProject(); setMode('search'); qEl.focus(); }
+function searchFor(q){ if(running || !q) return; newProject(); setMode('search'); qEl.value = q; startSearch(); }
+function checkOwn(){ if(running) return; newProject(); setMode('check'); chkEl.value = ''; chkEl.focus(); }
+function topTitleFor(id){
+  if(['home','task','lit','setup'].includes(id)) return thesis ? (thesis.title || thesis.topic || t('side_thesis')) : 'PaperScout';
+  return current ? titleOf(current) : 'PaperScout';
+}
+function thesisOnShow(id){
+  if(id==='home'){ if(!thesis){ show('setup', false); return; } renderHome(); }
+  else if(id==='task') renderTask();
+  else if(id==='lit') renderLit();
+  else if(id==='setup') renderSetup();
+}
+function thesisRerender(){
+  const a = document.querySelector('.screen.active')?.id;
+  if(['home','task','lit','setup'].includes(a)) thesisOnShow(a);
+  setTopTitle();
+}
+// Gemerkte Quellen zählen auch in der Leiste sofort mit
+const _toggleWatch = toggleWatch;
+toggleWatch = function(id, ev){ _toggleWatch(id, ev); renderThesisNav(); };
+
+/* ---------- Rechte Leiste: Meine Thesis ---------- */
+function renderThesisNav(){
+  const el = document.getElementById('thesisNav'); if(!el) return;
+  const a = document.querySelector('.screen.active')?.id;
+  if(!thesis){ el.innerHTML = `<div class="navitem ${a==='setup'?'on':''}" onclick="goHome()"><span class="pn now">+</span><span>${t('nv_setup')}</span></div>`; return; }
+  const p = progress(), curPh = (a==='task' && curTask) ? TASKS.find(x=>x.id===curTask).ph : -1;
+  el.innerHTML = `<div class="navitem ${a==='home'?'on':''}" onclick="goHome()"><span class="pn">${ICO_HOME}</span><span>${t('nv_home')}</span><span class="nr">${t('h_prog',{p:p.pct})}</span></div>
+    <div class="navbar-p"><i style="width:${p.pct}%"></i></div>
+    ${PHASES.map((ph,i)=>{ const st = phaseState(i), c = phaseCount(i);
+      return `<div class="navitem ${curPh===i?'on':''}" onclick="goPhase(${i})"><span class="pn ${st}">${st==='done'?'✓':i+1}</span><div style="min-width:0"><div>${tx(ph.t)}</div><div class="nd">${t('ph_count',{d:c.d,n:c.n})}</div></div></div>`; }).join('')}
+    <div class="navitem ${a==='lit'?'on':''}" onclick="openLit()"><span class="pn">${ICO_BOOK}</span><span>${t('nv_lit')}</span><span class="nr">${allSaved().length}</span></div>`;
+}
+
+/* ---------- Einrichten / Plan bearbeiten ---------- */
+function sfInit(){
+  const td = today0();
+  sf = thesis ? {type:thesis.type, field:thesis.field||'', topic:thesis.topic||'', start:thesis.start, due:thesis.due, stage:0, dueTouched:true}
+              : {type:'ba', field:'', topic:'', start:dIso(td), due:dIso(addDays(td, TYPES.ba.weeks*7)), stage:0, dueTouched:false};
+}
+function renderSetup(){
+  if(!sf) sfInit();
+  const edit = !!thesis, ty = TYPES[sf.type];
+  document.getElementById('setupBox').innerHTML = `
+    <p class="kick">${t('su_kick')}</p>
+    <p class="th-h">${t(edit?'su_h_edit':'su_h')}</p>
+    <p class="lead">${t(edit?'su_p_edit':'su_p')}</p>
+    <div class="card">
+      <div class="fld"><span>${t('su_type')}</span><div class="seg">${Object.keys(TYPES).map(k=>`<button class="${sf.type===k?'on':''}" onclick="sfType('${k}')">${tx(TYPES[k].t)}</button>`).join('')}</div></div>
+      <label class="fld"><span>${t('su_field')}</span><input class="th-in" maxlength="80" value="${esc(sf.field)}" placeholder="${esc(t('su_field_ph'))}" oninput="sf.field=this.value"></label>
+      <label class="fld"><span>${t('su_topic')}</span><input class="th-in" maxlength="200" value="${esc(sf.topic)}" placeholder="${esc(t('su_topic_ph'))}" oninput="sf.topic=this.value"></label>
+      <div class="fld2">
+        <label class="fld"><span>${t('su_start')}</span><input class="th-in" type="date" value="${sf.start}" onchange="sfDate('start',this.value)"></label>
+        <label class="fld"><span>${t('su_due')}</span><input class="th-in" type="date" value="${sf.due}" onchange="sfDate('due',this.value)"></label>
+      </div>
+      <p class="hint" style="margin:-6px 0 16px">${t('su_due_hint',{type:tx(ty.tl), w:ty.weeks})}</p>
+      ${edit ? '' : `<div class="fld"><span>${t('su_stage')}</span><div class="seg">${STAGES.map((s,i)=>`<button class="${sf.stage===i?'on':''}" onclick="sf.stage=${i};renderSetup()">${tx(s.t)}</button>`).join('')}</div></div>`}
+      <button class="btn primary" onclick="sfSave()">${t(edit?'su_save':'su_go')}</button>
+    </div>
+    ${edit
+      ? (resetAsk
+        ? `<div class="card soft"><p style="margin:0 0 10px;font-size:14px">${t('su_reset_q')}</p><div class="btnrow" style="margin:0"><button class="sbtn" onclick="resetAsk=false;renderSetup()">${t('arch_cancel')}</button><button class="sbtn" style="background:var(--bad);border-color:var(--bad);color:var(--inv)" onclick="resetThesis()">${t('su_reset_yes')}</button></div></div>`
+        : `<button class="danger-l" onclick="resetAsk=true;renderSetup()">${t('su_reset')}</button>`)
+      : `<p style="text-align:center;margin:8px 0"><button class="linkbtn" style="font-size:14px" onclick="newSearch()">${t('su_only')}</button></p>`}`;
+}
+function sfType(k){ sf.type = k; if(!sf.dueTouched && sf.start) sf.due = dIso(addDays(dParse(sf.start), TYPES[k].weeks*7)); renderSetup(); }
+function sfDate(k, v){
+  sf[k] = v;
+  if(k==='due') sf.dueTouched = true;
+  if(k==='start' && v && !sf.dueTouched) sf.due = dIso(addDays(dParse(v), TYPES[sf.type].weeks*7));
+  renderSetup();
+}
+function sfSave(){
+  if(!sf.start || !sf.due || dParse(sf.due) <= dParse(sf.start)){ toast(t('su_err_dates')); return; }
+  const isNew = !thesis;
+  if(isNew){
+    thesis = {v:1, created:Date.now(), done:{}, notes:{}, checks:{}, ideas:[], outline:[]};
+    STAGES[sf.stage].done.forEach(id=>{ thesis.done[id] = true; });
+  }
+  thesis.type = sf.type; thesis.field = sf.field.trim(); thesis.start = sf.start; thesis.due = sf.due;
+  const tp = sf.topic.replace(/\s+/g,' ').trim();
+  thesis.topic = tp;
+  if(tp && !thesis.ideas.some(o=>o.t===tp)) thesis.ideas.push({t:tp});
+  saveThesis(); sf = null;
+  toast(t(isNew ? 't_plan' : 't_saved'));
+  show('home', false);
+}
+function resetThesis(){
+  thesis = null; sf = null; resetAsk = false;
+  try{ localStorage.removeItem(THESIS_KEY); }catch(e){}
+  toast(t('t_reset'));
+  show('setup', false);
+}
+
+/* ---------- Übersicht ---------- */
+function renderHome(){
+  const p = progress(), ty = typeOf(), td = today0(), a = dParse(thesis.start), b = dParse(thesis.due), left = daysBetween(td, b);
+  const cd = left < 0 ? `<p class="cd late">${t('h_over',{d:dFmt(b,true)})} <button class="linkbtn" onclick="openSetup()">${t('h_edit')} ›</button></p>`
+    : `<p class="cd">${td < a ? t('h_before',{d:dFmt(a,true), e:dFmt(b,true)}) : left===0 ? t('h_today') : t(left===1?'h_day1':'h_days',{n:left, d:dFmt(b,true)})}</p>`;
+  const span = daysBetween(a, b) || 1, pos = daysBetween(a, td) / span;
+  const marker = pos >= 0 && pos <= 1 ? `<div class="today ${pos<.08?'l':pos>.92?'r':''}" style="left:calc(${(pos*100).toFixed(2)}% - 1px)"><span>${t('h_todayl')}</span></div>` : '';
+  const timeline = `<div class="tlwrap"><div class="tl">${PHASES.map((ph,i)=>{ const st = phaseState(i);
+      return `<button class="sp ${st}" style="flex:${((ph.f[1]-ph.f[0])*100).toFixed(1)} 1 0" onclick="goPhase(${i})" title="${esc(tx(ph.t))}">${st==='done'?'✓ ':''}${esc(tx(ph.s))}</button>`; }).join('')}${marker}</div>
+    <div class="tldates"><span>${dFmt(a)}</span><span>${dFmt(b)}</span></div></div>`;
+  const title = thesis.title || thesis.topic;
+  const cp = curPhase();
+  const next = TASKS.filter(x=>!x.opt && !isDone(x)).slice(0, 3);
+  const nowBlock = cp < 0 ? `<div class="card soft"><p style="margin:0;font-weight:600">${t('h_alldone')}</p></div>`
+    : `<h2>${t('h_now')} · ${t('h_now_p',{n:cp+1, p:esc(tx(PHASES[cp].t))})}</h2><div class="card" style="padding:4px 8px">${next.map(taskRow).join('')}</div>`;
+  const saved = allSaved().length, ww = wordsWritten();
+  const tiles = `<div class="tiles">
+      <button class="tile" onclick="openLit()"><div class="tv">${saved} <small>/ ${srcGoal()}</small></div><div class="tlb">${t('tl_src')}</div></button>
+      <button class="tile" onclick="openTask('question')">${thesis.question ? `<div class="tv" style="color:var(--good-ink)">✓ ${t('tl_q_set')}</div>` : `<div class="tv miss">${t('tl_q_miss')}</div>`}<div class="tlb">${t('tl_q')}</div></button>
+      <button class="tile" onclick="openTask('draft')"><div class="tv">${fmtN(ww)} <small>/ ${fmtN(totalWords())}</small></div><div class="tlb">${t('tl_w')}</div></button>
+    </div>`;
+  const phases = PHASES.map((ph,i)=>{ const st = phaseState(i), c = phaseCount(i), from = atDate(ph.f[0]), to = atDate(ph.f[1]);
+    return `<details class="ph" id="ph${i}" ${i===cp?'open':''}><summary><span class="pn ${st}">${st==='done'?'✓':i+1}</span>
+      <div style="min-width:0"><div class="ph-t">${tx(ph.t)}</div><div class="ph-d">${tx(ph.d)}</div></div>
+      <div class="ph-c">${t('ph_count',{d:c.d,n:c.n})}<br>${dFmt(from)} – ${dFmt(to)}</div><span class="car">▾</span></summary>
+      <div class="ph-body">${phaseTasks(i).map(taskRow).join('')}</div></details>`; }).join('');
+  document.getElementById('homeBox').innerHTML = `
+    <div class="hero">
+      <p class="ty">${esc(tx(ty.t))}${thesis.field ? ' · '+esc(thesis.field) : ''}</p>
+      <p class="tt ${title?'':'ph'}">${title ? esc(title) : t('h_notopic')}</p>
+      ${cd}
+      <div class="pbar"><i style="width:${p.pct}%"></i></div>
+      <div class="pmeta"><span>${t('h_prog',{p:p.pct})}</span><span>${t('h_prog_n',{d:p.d, n:p.n})}</span></div>
+      ${timeline}
+    </div>
+    ${tiles}
+    ${nowBlock}
+    <h2>${t('h_phases')}</h2>
+    ${phases}
+    <div class="btnrow"><button class="sbtn" onclick="openSetup()">${t('h_edit')}</button><button class="sbtn" onclick="openLit()">${t('nv_lit')}</button><button class="sbtn" onclick="newSearch()">${t('lt_new')}</button></div>
+    <details class="howd"><summary>${t('h_missing_sum')}</summary><div class="card soft" style="margin-top:8px"><div class="note-miss">${t('h_missing')}</div></div></details>`;
+}
+function taskRow(tk){
+  const d = isDone(tk), di = dueInfo(tk);
+  return `<div class="trow ${d?'done':''}" onclick="openTask('${tk.id}')">
+    <button class="tck ${d?'on':''}" onclick="toggleTask('${tk.id}',event)" aria-pressed="${d}" aria-label="${esc(t('tk_done'))}">${d?'✓':''}</button>
+    <div class="tn">${esc(taskT(tk))}${tk.opt?`<span class="opt">${t('opt')}</span>`:''}</div>
+    <div class="tdue ${di.cls}">${di.txt}</div><span class="arrow">›</span></div>`;
+}
+function toggleTask(id, ev){
+  if(ev) ev.stopPropagation();
+  const v = !thesis.done[id];
+  if(v) thesis.done[id] = true; else delete thesis.done[id];
+  saveThesis(); toast(t(v ? 't_done' : 't_open'));
+  thesisRerender(); renderThesisNav();
+}
+function setNote(id, v){ thesis.notes[id] = v; saveThesis(); }
+
+/* ---------- Aufgabe ---------- */
+function renderTask(){
+  const tk = TASKS.find(x=>x.id===curTask); if(!tk || !thesis) return;
+  const i = TASKS.indexOf(tk), ph = PHASES[tk.ph], d = isDone(tk), di = dueInfo(tk), prev = TASKS[i-1], next = TASKS[i+1];
+  const tool = TOOLS[tk.tool] ? TOOLS[tk.tool](tk) : '';
+  document.getElementById('taskBox').innerHTML = `
+    <p class="kick">${t('tk_phase',{n:tk.ph+1, p:esc(tx(ph.t))})}</p>
+    <p class="th-h">${esc(taskT(tk))}${tk.opt?`<span class="opt">${t('opt')}</span>`:''}</p>
+    <p class="meta-l"><span class="tdue ${di.cls}">${d ? '✓ '+t('due_done') : di.txt}</span></p>
+    <p class="lead">${tx(tk.why)}</p>
+    ${tool}
+    ${clHtml(tk)}
+    <h2>${t('tk_how')}</h2>
+    <div class="card"><ul class="tips">${tx(tk.tips).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+    <h2>${t('tk_notes')}</h2>
+    <textarea class="th-in" placeholder="${esc(t('tk_notes_ph'))}" oninput="setNote('${tk.id}',this.value)">${esc(thesis.notes[tk.id]||'')}</textarea>
+    <p class="hint" style="margin:4px 0 16px">${t('tk_auto')}</p>
+    <button class="btn ${d?'ghost donebtn on':'primary'}" onclick="toggleTask('${tk.id}')">${t(d?'tk_isdone':'tk_done')}</button>
+    <div class="tnav">${prev?`<button class="sbtn" onclick="openTask('${prev.id}')">‹ ${esc(taskT(prev))}</button>`:''}${next?`<button class="sbtn r" onclick="openTask('${next.id}')">${esc(taskT(next))} ›</button>`:''}</div>`;
+}
+function clHtml(tk){
+  const items = taskCl(tk); if(!items) return '';
+  const pre = tk.id + (useAlt(tk) ? ':a' : ':');
+  return `<h2>${t('tk_checklist')}</h2><div class="card cl" style="padding:2px 14px">${tx(items).map((s,i)=>{ const k = pre+i, on = !!thesis.checks[k];
+    return `<label class="${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="clSet('${tk.id}','${k}',this)"><span>${esc(s)}</span></label>`; }).join('')}</div>`;
+}
+function clSet(id, k, el){
+  thesis.checks[k] = el.checked; el.parentNode.classList.toggle('on', el.checked);
+  const tk = TASKS.find(x=>x.id===id), pre = id + (useAlt(tk) ? ':a' : ':'), n = tx(taskCl(tk)).length;
+  let all = true; for(let i=0;i<n;i++) if(!thesis.checks[pre+i]) all = false;
+  if(all && !thesis.done[id]){ thesis.done[id] = true; saveThesis(); toast(t('t_cl_done')); renderTask(); renderThesisNav(); return; }
+  saveThesis();
+}
+function checksHtml(list){ return list.map(c=>`<li><span class="ci ${c.ok?'ok':'no'}">${c.ok?'✓':'!'}</span><span>${c.txt}</span></li>`).join(''); }
+
+/* ---------- Werkzeuge je Aufgabe ---------- */
+const TOOLS = {};
+// 1 · Themenideen sammeln und Literatur zählen
+TOOLS.ideas = ()=>{
+  const ideas = thesis.ideas;
+  return `<h2>${t('id_h')}</h2><div class="card">
+    ${thesis.topic ? `<p class="hint ok" style="margin:0 0 6px">${t('id_picked')}: <b>${esc(thesis.topic)}</b></p>` : ''}
+    ${ideas.length ? ideas.map((o,i)=>{ const on = o.t===thesis.topic;
+      return `<div class="irow ${on?'on':''}"><div class="it">${esc(o.t)}</div><div class="ib">
+        <button class="sbtn" onclick="countIdea(${i})" ${o.busy?'disabled':''}>${t('id_count')}</button>
+        ${on ? '' : `<button class="sbtn pri" onclick="pickIdea(${i})">${t('id_pick')}</button>`}
+        <button class="sbtn x" onclick="delIdea(${i})" aria-label="${esc(t('watch_remove'))}" title="${esc(t('watch_remove'))}">✕</button></div>
+        ${o.busy || o.c!=null || o.err ? `<div class="cnt">${cntText(o)}</div>` : ''}</div>`; }).join('')
+      : `<p class="small muted" style="margin:0">${t('id_empty')}</p>`}
+    <div class="addrow"><input class="th-in" id="ideaIn" maxlength="200" placeholder="${esc(t('id_ph'))}" onkeydown="if(event.key==='Enter')addIdea()"><button class="sbtn pri" onclick="addIdea()">${t('id_add')}</button></div>
+    <p class="hint">${t('cnt_note')}</p></div>`;
+};
+function cntText(o){
+  if(o.busy) return t('id_counting');
+  if(o.err) return t('cnt_err');
+  return t('cnt_res',{n:fmtN(o.c)}) + ' · ' + t(o.c < 30 ? 'cnt_low' : o.c > 5000 ? 'cnt_high' : 'cnt_mid');
+}
+function addIdea(){
+  const el = document.getElementById('ideaIn'), v = el.value.replace(/\s+/g,' ').trim();
+  if(!v) return;
+  if(!thesis.ideas.some(o=>o.t===v)) thesis.ideas.push({t:v});
+  saveThesis(); renderTask();
+  const n = document.getElementById('ideaIn'); if(n) n.focus();
+}
+function delIdea(i){ thesis.ideas.splice(i,1); saveThesis(); renderTask(); }
+function pickIdea(i){ thesis.topic = thesis.ideas[i].t; saveThesis(); toast(t('t_topic_set')); renderTask(); setTopTitle(); }
+async function litCount(q){
+  let terms = extractTerms(q);
+  try{ const info = await understandQuery(q); if(info && info.enTerms && info.enTerms.length) terms = info.enTerms; }catch(e){}
+  const s = terms.slice(0,4).join(' ').replace(/[,|:]/g,' ').trim();
+  const d = await oaFetch(OA+'?filter=title_and_abstract.search:'+encodeURIComponent(s)+'&per-page=1&select=id');
+  return d.meta.count;
+}
+function countIdea(i){
+  const o = thesis.ideas[i]; if(!o || o.busy) return;
+  o.busy = true; o.err = false; renderTask();
+  litCount(o.t).then(n=>{ o.c = n; }).catch(()=>{ o.err = true; }).finally(()=>{
+    delete o.busy; saveThesis();
+    if(document.querySelector('.screen.active')?.id==='task' && curTask==='topic') renderTask();
+  });
+}
+// 2 · Grundrecherche mit der PaperScout-Suche
+TOOLS.basic = ()=> `<h2>${t('bs_topic')}</h2><div class="card">
+    ${thesis.topic ? `<p style="margin:0 0 12px;font-weight:600">${esc(thesis.topic)}</p><button class="btn primary" onclick="searchFor(thesis.topic)">${t('bs_go')}</button>`
+      : `<p class="small muted" style="margin:0 0 12px">${t('bs_none')}</p><button class="btn ghost" onclick="openTask('topic')">${t('bs_go_ideas')}</button>`}
+  </div>${searchesCard()}`;
+function searchesCard(){
+  const l = projects.slice(0, 5); if(!l.length) return '';
+  return `<h2>${t('bs_hist')}</h2><div class="card" style="padding:4px 8px">${l.map(pr=>`<div class="trow" onclick="loadProject('${pr.id}')"><div class="tn">${esc(titleOf(pr))}<small>${t('arch_meta',{d:dateLabel(pr), n:recommended(pr).length, a:fmt(avg(pr))})}</small></div><span class="arrow">›</span></div>`).join('')}</div>`;
+}
+// 3 · Arbeitstitel mit einfachen Prüfregeln
+TOOLS.title = ()=> `<h2>${t('ti_l')}</h2><div class="card">
+    <input class="th-in" maxlength="200" value="${esc(thesis.title||'')}" placeholder="${esc(t('ti_ph'))}" oninput="titleInput(this.value)">
+    <ul class="checks" id="titleChecks">${checksHtml(titleChecks(thesis.title||''))}</ul></div>`;
+function titleInput(v){ thesis.title = v.replace(/\s+/g,' ').trim(); saveThesis(); document.getElementById('titleChecks').innerHTML = checksHtml(titleChecks(v)); setTopTitle(); }
+function titleChecks(v){
+  const s = v.trim(); if(!s) return [];
+  const n = s.split(/\s+/).length;
+  const scope = /[:–—]|\s-\s|\b(am beispiel|bei|im|unter|für|anhand|mittels|in der|in den|befragung|analyse|studie|untersuchung|fallstudie|among|for|at|using|survey|study|analysis|case|evidence|entre|para|mediante|estudio|encuesta|análisis|caso)\b/i.test(s);
+  const vague = /\b(aspekte?|verschiedene[nrs]?|einige[nrs]?|diverse[nr]?|aspects?|various|some|several|aspectos?|varios|varias|algunos|algunas)\b/i.test(s);
+  return [
+    {ok:n>=5 && n<=20, txt:t(n<5?'tc_len_short':n>20?'tc_len_long':'tc_len_ok',{n})},
+    {ok:scope, txt:t(scope?'tc_scope_ok':'tc_scope_no')},
+    {ok:!vague, txt:t(vague?'tc_vague_no':'tc_vague_ok')}
+  ];
+}
+// 4 · Forschungsfrage bauen und prüfen
+TOOLS.question = ()=>{
+  const b = thesis.qb || {x:'', y:'', z:''};
+  const inp = (k)=>`<input class="th-in" maxlength="120" value="${esc(b[k]||'')}" placeholder="${esc(t('q_'+k+'_ph'))}" oninput="qbSet('${k}',this.value)">`;
+  return `<h2>${t('q_build')}</h2><div class="card">
+      <label class="fld"><span>${t('q_x')}</span>${inp('x')}</label>
+      <label class="fld"><span>${t('q_y')}</span>${inp('y')}</label>
+      <label class="fld" style="margin:0"><span>${t('q_z')}</span>${inp('z')}</label>
+      <div id="qSugg">${qSuggHtml()}</div></div>
+    <h2>${t('q_own')}</h2><div class="card">
+      <textarea class="th-in" id="qIn" maxlength="400" placeholder="${esc(t('q_own_ph'))}" oninput="qInput(this.value)">${esc(thesis.question||'')}</textarea>
+      <ul class="checks" id="qChecks">${checksHtml(qChecks(thesis.question||''))}</ul>
+      <div class="btnrow" style="margin:12px 0 0"><button class="sbtn pri" id="qSearch" onclick="searchFor(thesis.question)" ${thesis.question?'':'disabled'}>${t('q_search')}</button></div>
+      <p class="hint">${t('q_note')}</p></div>`;
+};
+function qSuggHtml(){
+  const b = thesis.qb || {}; qSugg = [];
+  if(!b.x || !b.y) return '';
+  const T = Q_TPL[L] || Q_TPL.en;
+  qSugg = (b.z ? T.z : T.n).map(s=>fill(s, {x:b.x, y:b.y, z:b.z||''}));
+  return `<p class="small muted" style="margin:14px 0 0">${t('q_sugg')}</p>` + qSugg.map((s,i)=>`<button class="chip" onclick="useQ(${i})">${esc(s)}</button>`).join('');
+}
+function qbSet(k, v){ thesis.qb = thesis.qb || {}; thesis.qb[k] = v.replace(/\s+/g,' ').trim(); saveThesis(); document.getElementById('qSugg').innerHTML = qSuggHtml(); }
+function useQ(i){ const s = qSugg[i]; if(!s) return; const el = document.getElementById('qIn'); el.value = s; qInput(s); el.focus(); }
+function qInput(v){
+  thesis.question = v.replace(/\s+/g,' ').trim(); saveThesis();
+  document.getElementById('qChecks').innerHTML = checksHtml(qChecks(v));
+  document.getElementById('qSearch').disabled = !thesis.question;
+}
+function qChecks(v){
+  const s = v.trim().replace(/^¿\s*/,''); if(!s) return [];
+  const n = s.split(/\s+/).length, low = s.toLowerCase();
+  const open = /^(wie|welche[nmrs]?|inwiefern|inwieweit|warum|weshalb|wieso|was|wodurch|wozu|in welche[mnr]?|unter welchen|how|what|which|why|to what extent|in what|under what|cómo|como|qué|que|cuál|cuáles|por qué|en qué|hasta qué|de qué)\b/i.test(s);
+  const scope = /\b(bei|in|im|unter|am beispiel|zwischen|seit|innerhalb|während|among|within|during|between|since|across|entre|durante|desde|dentro)\b|\d{4}/i.test(low);
+  const many = (s.match(/\?/g)||[]).length > 1 || (low.match(/\b(und|and|y)\b/g)||[]).length > 2;
+  return [
+    {ok:/[?？]$/.test(s), txt:t(/[?？]$/.test(s)?'qc_mark_ok':'qc_mark_no')},
+    {ok:open, txt:t(open?'qc_open_ok':'qc_open_no')},
+    {ok:n>=8 && n<=35, txt:t(n<8?'qc_len_short':n>35?'qc_len_long':'qc_len_ok')},
+    {ok:scope, txt:t(scope?'qc_scope_ok':'qc_scope_no')},
+    {ok:!many, txt:t(many?'qc_one_no':'qc_one_ok')}
+  ];
+}
+// 5 · Betreuung: Kontakt, Stand und Vorlage für die Anfrage
+TOOLS.sup = ()=>{
+  const s = thesis.sup || {};
+  const inp = (k, type)=>`<input class="th-in" ${type?`type="${type}"`:''} maxlength="120" value="${esc(s[k]||'')}" placeholder="${esc(k==='name'?t('sp_name_ph'):'')}" oninput="supSet('${k}',this.value)">`;
+  return `<div class="card">
+      <div class="fld2"><label class="fld"><span>${t('sp_name')}</span>${inp('name')}</label><label class="fld"><span>${t('sp_mail')}</span>${inp('mail','email')}</label></div>
+      <label class="fld"><span>${t('sp_chair')}</span>${inp('chair')}</label>
+      <div class="fld" style="margin:0"><span>${t('sp_status')}</span><div class="seg">${[0,1,2].map(i=>`<button class="${(s.st||0)===i?'on':''}" onclick="supStatus(${i})">${t('sp_s'+i)}</button>`).join('')}</div></div>
+    </div>
+    <h2>${t('sp_tpl')}</h2><div class="card">
+      <div class="mailbox" id="mailBox">${esc(mailText().full)}</div>
+      <div class="btnrow" style="margin:0"><button class="sbtn pri" onclick="copyMail()">${t('sp_copy')}</button><a class="sbtn" id="mailTo" href="${mailHref()}">${t('sp_mailto')}</a></div>
+      <p class="hint">${t('sp_note')}</p></div>`;
+};
+function mailText(){
+  const s = thesis.sup || {}, M = MAIL[L] || MAIL.en, ty = tx(typeOf().tl), topic = thesis.title || thesis.topic || '…';
+  const v = {type:ty, topic, name:s.name ? ' '+s.name : '', field:thesis.field||'', from:dFmt(dParse(thesis.start),true), to:dFmt(dParse(thesis.due),true), q:thesis.question||''};
+  const subj = fill(M.subj, v);
+  const body = [fill(M.hi, v), '', fill(thesis.field ? M.intro : M.intro0, v) + (thesis.question ? ' ' + fill(M.q, v) : ''), '', M.ask, '', M.bye].join('\n');
+  return {subj, body, full: subj + '\n\n' + body};
+}
+function mailHref(){
+  const s = thesis.sup || {}, m = mailText();
+  return 'mailto:' + String(s.mail||'').replace(/[^\w.@+-]/g,'') + '?subject=' + encodeURIComponent(m.subj) + '&body=' + encodeURIComponent(m.body);
+}
+function supSet(k, v){
+  thesis.sup = thesis.sup || {}; thesis.sup[k] = v.trim(); saveThesis();
+  document.getElementById('mailBox').textContent = mailText().full; document.getElementById('mailTo').href = mailHref();
+}
+function supStatus(i){
+  thesis.sup = thesis.sup || {}; thesis.sup.st = i;
+  if(i===2 && !thesis.done.sup){ thesis.done.sup = true; toast(t('t_sup_ok')); renderThesisNav(); }
+  saveThesis(); renderTask();
+}
+function copyMail(){ try{ navigator.clipboard && navigator.clipboard.writeText(mailText().full); }catch(e){} toast(t('t_copied')); }
+// 6 · Gliederung mit Vorlagen und Umfang
+TOOLS.outline = ()=>{
+  const o = thesis.outline, ty = typeOf();
+  if(!olTpl) olTpl = thesis.method==='review' ? 'lit' : 'emp';
+  return `<h2>${t('ol_tpl')}</h2><div class="card">
+      <div class="seg" style="margin:0 0 12px">${Object.keys(OUTLINES).map(k=>`<button class="${olTpl===k?'on':''}" onclick="olTpl='${k}';olConfirm=false;renderTask()">${tx(OUTLINES[k].t)}</button>`).join('')}</div>
+      ${olConfirm ? `<p class="small" style="margin:0 0 8px;color:var(--warn-ink)">${t('ol_apply_q')}</p><div class="btnrow" style="margin:0"><button class="sbtn" onclick="olConfirm=false;renderTask()">${t('arch_cancel')}</button><button class="sbtn pri" onclick="olApply(true)">${t('ol_apply_yes')}</button></div>`
+        : `<button class="sbtn ${o.length?'':'pri'}" onclick="olApply(false)">${t('ol_apply')}</button>`}
+    </div>
+    <h2>${t('ol_h')}</h2><div class="card">
+      <label class="fld"><span>${t('ol_total')}</span><input class="th-in" type="number" min="500" max="200000" step="500" value="${totalWords()}" oninput="olWords(this.value)" style="max-width:170px"></label>
+      <p class="hint" style="margin:-8px 0 14px">${t('ol_total_hint',{type:esc(tx(ty.tl)), w:fmtN(ty.words)})}</p>
+      <div id="olList">${olListHtml()}</div>
+      <div class="btnrow" style="margin:12px 0 0"><button class="sbtn" onclick="olAdd()">${t('ol_add')}</button><button class="sbtn" onclick="olCopy()" ${o.length?'':'disabled'}>${t('ol_copy')}</button></div>
+    </div>`;
+};
+function olListHtml(){
+  const o = thesis.outline;
+  if(!o.length) return `<p class="small muted" style="margin:0">${t('ol_empty')}</p>`;
+  return `<div class="oline small muted" style="padding:0 0 2px"><span></span><span>${t('ol_col_t')}</span><span>${t('ol_col_p')}</span><span></span></div>`
+    + o.map((c,i)=>`<div class="oline"><span class="onr">${i+1}</span><input class="th-in" maxlength="120" value="${esc(c.t)}" oninput="olSet(${i},'t',this.value)" aria-label="${esc(t('ol_col_t'))} ${i+1}"><input class="th-in" type="number" min="0" max="100" value="${+c.p||0}" oninput="olSet(${i},'p',this.value)" aria-label="${esc(t('ol_col_p'))}"><button class="sbtn x" onclick="olDel(${i})" aria-label="${esc(t('watch_remove'))}">✕</button></div>`).join('')
+    + `<p class="hint" id="olSum">${olSumText()}</p>`;
+}
+function olSumText(){ const p = thesis.outline.reduce((a,c)=>a+(+c.p||0),0); return p===100 ? t('ol_sum',{p, w:fmtN(totalWords())}) : `<span style="color:var(--warn-ink)">${t('ol_sum_warn',{p})}</span>`; }
+function olApply(sure){
+  if(thesis.outline.length && !sure){ olConfirm = true; renderTask(); return; }
+  thesis.outline = OUTLINES[olTpl].ch.map(([n,p])=>({t:tx(n), p, w:0}));
+  olConfirm = false; saveThesis(); renderTask();
+}
+function olSet(i, k, v){ const c = thesis.outline[i]; if(!c) return; c[k] = k==='p' ? Math.max(0, Math.min(100, +v||0)) : v; saveThesis(); const s = document.getElementById('olSum'); if(s) s.innerHTML = olSumText(); }
+function olAdd(){ thesis.outline.push({t:t('ol_new'), p:0, w:0}); saveThesis(); renderTask(); }
+function olDel(i){ thesis.outline.splice(i,1); saveThesis(); renderTask(); }
+function olWords(v){ const n = Math.round(+v); if(n >= 500) thesis.words = n; saveThesis(); const s = document.getElementById('olSum'); if(s) s.innerHTML = olSumText(); }
+function olCopy(){
+  const txt = thesis.outline.map((c,i)=>`${i+1}. ${c.t}`).join('\n');
+  try{ navigator.clipboard && navigator.clipboard.writeText(txt); }catch(e){}
+  toast(t('t_copied'));
+}
+// 7 · Anmeldung
+TOOLS.register = ()=> `<div class="card"><label class="fld" style="margin:0"><span>${t('rg_date')}</span><input class="th-in" type="date" value="${thesis.regDate||''}" onchange="thesis.regDate=this.value;saveThesis()" style="max-width:210px"></label>
+    <p class="hint">${t('rg_due_hint')} <button class="linkbtn" onclick="openSetup()">${t('h_edit')} ›</button></p></div>`;
+// 8 · Literaturrecherche
+TOOLS.lit = ()=>{
+  const n = allSaved().length, g = srcGoal();
+  return `<div class="card"><p style="margin:0 0 8px">${t('lt_count',{n, g})}</p><div class="pbar"><i style="width:${pct(n,g)}%"></i></div>
+    <div class="btnrow" style="margin:14px 0 0">${thesis.question ? `<button class="sbtn pri" onclick="searchFor(thesis.question)">${t('lt_q')}</button>` : ''}<button class="sbtn ${thesis.question?'':'pri'}" onclick="newSearch()">${t('lt_new')}</button><button class="sbtn" onclick="openLit()">${t('lt_open')}</button></div></div>${searchesCard()}`;
+};
+TOOLS.litlink = ()=> `<div class="btnrow" style="margin:0 0 6px"><button class="sbtn" onclick="openLit()">${ICO_BOOK} ${t('lt_open')} (${allSaved().length})</button></div>`;
+// 9 · Forschungsdesign
+TOOLS.design = ()=>{
+  const m = METHODS.find(x=>x.id===thesis.method);
+  return `<h2>${t('ds_pick')}</h2><div class="mcards">${METHODS.map(x=>`<button class="mcard ${thesis.method===x.id?'on':''}" onclick="pickMethod('${x.id}')"><b>${tx(x.t)}</b><span>${tx(x.s)}</span></button>`).join('')}</div>
+    ${m ? `<div class="card" style="margin-top:10px"><p style="margin:0 0 4px;font-weight:700">${tx(m.t)}</p><p style="margin:0;font-size:14px">${tx(m.d)}</p></div>` : ''}`;
+};
+function pickMethod(id){ thesis.method = thesis.method===id ? null : id; saveThesis(); renderTask(); }
+TOOLS.methodnote = ()=>{
+  const m = METHODS.find(x=>x.id===thesis.method);
+  return `<div class="card soft" style="padding:10px 14px"><span class="small">${m ? t('ds_your',{m:esc(tx(m.t))}) : t('ds_none')}</span> <button class="linkbtn" onclick="openTask('design')">${m ? t('ds_change') : t('ds_go')} ›</button></div>`;
+};
+// 10 · Rohfassung: Wörter pro Kapitel
+TOOLS.draft = ()=>{
+  const o = thesis.outline;
+  if(!o.length) return `<div class="card"><p class="small muted" style="margin:0 0 12px">${t('dr_none')}</p><button class="sbtn pri" onclick="openTask('outline')">${t('dr_go_outline')}</button></div>`;
+  return `<h2>${t('dr_h')}</h2><div class="card"><div id="drSum">${drSumHtml()}</div>
+    ${o.map((c,i)=>`<div class="wrow"><div class="wn">${esc(c.t||'–')}<small>${t('dr_goal',{n:fmtN(chGoal(c))})}</small><div class="pbar"><i id="drb${i}" style="width:${pct(+c.w||0, chGoal(c))}%"></i></div></div><input class="th-in" type="number" min="0" step="50" value="${c.w||''}" placeholder="0" oninput="drSet(${i},this.value)" aria-label="${esc(t('dr_words'))}: ${esc(c.t)}"></div>`).join('')}
+    <p class="hint">${t('dr_hint')}</p></div>`;
+};
+function drSumHtml(){
+  const w = wordsWritten(), g = totalWords(), tk = TASKS.find(x=>x.id==='draft'), due = taskDue(tk), days = daysBetween(today0(), due), rest = g - w;
+  const rate = rest <= 0 ? `<p class="hint ok">${t('dr_rate_done')}</p>` : days > 0 ? `<p class="hint">${t('dr_rate',{d:dFmt(due,true), n:fmtN(Math.ceil(rest/days))})}</p>` : '';
+  return `<p style="margin:0 0 8px">${t('dr_total',{w:fmtN(w), g:fmtN(g)})}</p><div class="pbar"><i style="width:${pct(w,g)}%"></i></div>${rate}<div style="height:8px"></div>`;
+}
+function drSet(i, v){
+  const c = thesis.outline[i]; if(!c) return;
+  c.w = Math.max(0, Math.round(+v||0)); saveThesis();
+  document.getElementById('drb'+i).style.width = pct(c.w, chGoal(c))+'%';
+  document.getElementById('drSum').innerHTML = drSumHtml();
+}
+// 11 · Literaturangaben prüfen (Prüfmodus aus v3)
+TOOLS.sources = ()=>{ const n = allSaved().length;
+  return `<div class="card"><button class="btn primary" onclick="checkOwn()">${t('sc_go')}</button>${n ? `<p class="hint">${t('sc_saved',{n})}</p>` : ''}</div>`; };
+
+/* ---------- Literaturverzeichnis (alle gespeicherten Quellen) ---------- */
+function renderLit(){
+  const list = allSaved().sort((a,b)=>apaCitation(a.x).localeCompare(apaCitation(b.x)));
+  const g = thesis ? srcGoal() : 30;
+  document.getElementById('litBox').innerHTML = `
+    <p class="kick">${t('li_kick')}</p>
+    <p class="th-h">${t('li_h')}</p>
+    <p class="lead">${t('li_p',{n:list.length, g})}</p>
+    ${list.length ? `<div class="btnrow"><button class="sbtn pri" onclick="litCopy()">${t('watch_copy')}</button><button class="sbtn" onclick="litExport('bib')">${t('watch_bib')}</button><button class="sbtn" onclick="litExport('ris')">${t('watch_ris')}</button></div>
+      <div class="card" style="padding:2px 14px">${list.map(({x,pr})=>`<div class="litem"><div class="lc">${esc(apaCitation(x))}</div>
+        <div class="lm"><span>${t('li_from',{p:esc(titleOf(pr))})}</span>${x.doi ? `<a class="sbtn" href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${t('li_open')}</a>` : ''}<button class="sbtn" onclick="litRemove('${pr.id}',${x.id})">${t('watch_remove')}</button></div></div>`).join('')}</div>`
+      : `<div class="card soft"><p class="small muted" style="margin:0 0 12px">${t('li_empty')}</p><button class="sbtn pri" onclick="newSearch()">${t('lt_new')}</button></div>`}
+    <div class="btnrow"><button class="sbtn" onclick="newSearch()">${t('lt_new')}</button><button class="sbtn" onclick="checkOwn()">${t('li_check')}</button></div>`;
+}
+function litRemove(pid, xid){
+  const pr = projects.find(p=>p.id===pid); if(!pr) return;
+  pr.watch = (pr.watch||[]).filter(i=>i!==xid);
+  saveProjects(); toast(t('t_watch_removed')); renderLit(); renderThesisNav();
+}
+function litCopy(){
+  const txt = allSaved().map(o=>apaCitation(o.x)).sort((a,b)=>a.localeCompare(b)).join('\n\n');
+  try{ navigator.clipboard && navigator.clipboard.writeText(txt); }catch(e){}
+  toast(t('t_apa_copied'));
+}
+function litExport(kind){
+  const list = allSaved().map(o=>o.x); if(!list.length) return;
+  const name = 'thesis-literatur.'+kind;
+  const blob = new Blob([kind==='bib' ? toBib(list) : toRis(list)], {type: kind==='bib' ? 'application/x-bibtex' : 'application/x-research-info-systems'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast(t('t_export',{f:name}));
+}
+
+/* ---------- Start ---------- */
+loadThesis();
+applyStatic();
+show(thesis ? 'home' : 'setup', false);
