@@ -175,6 +175,13 @@ Object.assign(STR.es, {
   li_from:'de: {p}', li_empty:'Aún no hay fuentes guardadas. Inicia una búsqueda y pulsa «Añadir a mi lista» en los resultados que encajen.', li_check:'Comprobar tus referencias', li_open:'Abrir'
 });
 
+/* ---------- Demo-Version (eigener Link /v4-demo/, eigener Speicher, Beispieldaten) ---------- */
+const DEMO = !!window.PS_DEMO;
+Object.assign(STR.de, {demo_l:'Demo', demo_p:'Du siehst eine Beispiel-Thesis mit Beispieldaten. Probier alles aus: Deine Änderungen bleiben nur in diesem Browser und berühren die echte Version nicht.', demo_reset:'Demo zurücksetzen', t_demo_reset:'Demo zurückgesetzt'});
+Object.assign(STR.en, {demo_l:'Demo', demo_p:'You are looking at an example thesis with sample data. Try everything: your changes stay in this browser only and don’t touch the real version.', demo_reset:'Reset demo', t_demo_reset:'Demo reset'});
+Object.assign(STR.es, {demo_l:'Demo', demo_p:'Estás viendo una tesis de ejemplo con datos de muestra. Pruébalo todo: tus cambios solo quedan en este navegador y no tocan la versión real.', demo_reset:'Reiniciar demo', t_demo_reset:'Demo reiniciada'});
+if(DEMO){ ['de','en','es'].forEach(l=>{ STR[l].doc_title = STR[l].doc_title + ' (Demo)'; }); }
+
 /* ---------- Art der Arbeit (Richtwerte, maßgeblich ist die Prüfungsordnung) ---------- */
 const TYPES = {
   ba:{t:{de:'Bachelorarbeit', en:'Bachelor’s thesis', es:'Trabajo de fin de grado'}, tl:{de:'Bachelorarbeit', en:'bachelor’s thesis', es:'trabajo de fin de grado'}, weeks:12, words:12000, src:30},
@@ -375,7 +382,7 @@ const ICO_HOME = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" st
 const ICO_BOOK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2"/><path d="M8 7h8"/></svg>';
 
 /* ---------- Speichern ---------- */
-const THESIS_KEY = 'ps4_thesis';
+const THESIS_KEY = DEMO ? 'ps4demo_thesis' : 'ps4_thesis';
 let thesis = null, curTask = null, sf = null, resetAsk = false, olTpl = null, olConfirm = false, qSugg = [];
 function loadThesis(){
   try{ thesis = JSON.parse(localStorage.getItem(THESIS_KEY) || 'null'); }catch(e){ thesis = null; }
@@ -564,7 +571,7 @@ function renderHome(){
       <div style="min-width:0"><div class="ph-t">${tx(ph.t)}</div><div class="ph-d">${tx(ph.d)}</div></div>
       <div class="ph-c">${t('ph_count',{d:c.d,n:c.n})}<br>${dFmt(from)} – ${dFmt(to)}</div><span class="car">▾</span></summary>
       <div class="ph-body">${phaseTasks(i).map(taskRow).join('')}</div></details>`; }).join('');
-  document.getElementById('homeBox').innerHTML = `
+  document.getElementById('homeBox').innerHTML = `${demoBanner()}
     <div class="hero">
       <p class="ty">${esc(tx(ty.t))}${thesis.field ? ' · '+esc(thesis.field) : ''}</p>
       <p class="tt ${title?'':'ph'}">${title ? esc(title) : t('h_notopic')}</p>
@@ -895,7 +902,49 @@ function litExport(kind){
   toast(t('t_export',{f:name}));
 }
 
+/* ---------- Demo: Beispiel-Thesis mitten in der Arbeit, Daten relativ zu heute ---------- */
+function demoBanner(){
+  if(!DEMO) return '';
+  return `<div class="resume" style="margin:0 0 12px"><p class="rl">${t('demo_l')}</p><p class="rm" style="margin:0 0 8px;color:var(--ink)">${t('demo_p')}</p><button class="sbtn" onclick="demoReset()">${t('demo_reset')}</button></div>`;
+}
+function demoReset(){
+  try{ ['ps4demo_thesis','ps4demo_projects','ps4demo_last'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  thesis = null; projects = []; current = null;
+  demoSeed(); toast(t('t_demo_reset'));
+}
+function demoThesis(){
+  const td = today0(), de = L==='de', iso = n=>dIso(addDays(td, n));
+  const q = de ? 'Wie beeinflusst Social-Media-Marketing die Markenloyalität bei Studierenden in Deutschland?' : 'How does social media marketing influence brand loyalty among university students in Germany?';
+  return {v:1, created:Date.now(), demo:true, type:'ba', field:de?'BWL':'Business', start:iso(-35), due:iso(49), regDate:iso(-28),
+    topic: de ? 'Social-Media-Marketing und Markenloyalität' : 'Social media marketing and brand loyalty',
+    title: de ? 'Social-Media-Marketing und Markenloyalität: Eine Befragung von Studierenden in Deutschland' : 'Social media marketing and brand loyalty: A survey of university students in Germany',
+    question:q, method:'survey',
+    qb: de ? {x:'Social-Media-Marketing', y:'die Markenloyalität', z:'Studierenden in Deutschland'} : {x:'social media marketing', y:'brand loyalty', z:'university students in Germany'},
+    ideas: de ? [{t:'Social-Media-Marketing und Markenloyalität', c:5169}, {t:'Influencer-Werbung und Kaufentscheidungen der Generation Z'}, {t:'Nachhaltigkeitsberichte von Familienunternehmen im Mittelstand', c:33}]
+              : [{t:'Social media marketing and brand loyalty', c:5169}, {t:'Influencer advertising and Gen Z purchase decisions'}, {t:'Sustainability reports of family businesses', c:33}],
+    sup:{name:'Prof. Dr. Muster', mail:'', chair:de?'Lehrstuhl für Marketing':'Chair of Marketing', st:2},
+    done:{topic:true, basic:true, title:true, question:true, sup:true, outline:true, register:true},
+    checks:{'register:0':true,'register:1':true,'register:2':true,'register:3':true,'register:4':true,'theory:0':true,'theory:1':true},
+    notes: de ? {question:'Mit der Betreuung besprochen: Fokus auf Instagram und TikTok.', sup:'Zusage per Mail. Nächstes Treffen in 4 Wochen.'}
+              : {question:'Discussed with supervisor: focus on Instagram and TikTok.', sup:'Confirmed by email. Next meeting in 4 weeks.'},
+    outline: OUTLINES.emp.ch.map(([n,p],i)=>({t:tx(n), p, w:[600,1400,0,0,0,0,0][i]}))
+  };
+}
+function demoSeed(){
+  thesis = demoThesis(); saveThesis();
+  // Beispiel-Recherche mit echten Papers aus OpenAlex (vorher einmal gesucht und gespeichert)
+  fetch('demo-projects.json').then(r=>r.ok ? r.json() : []).then(arr=>{
+    if(!Array.isArray(arr) || !arr.length) return;
+    projects = arr.map(o=>{ o.created = Date.now() - 2*864e5; return reviveProject(o); });
+    let maxId = 999; projects.forEach(pr=>pr.papers.forEach(x=>{ if(x.id > maxId) maxId = x.id; })); nextId = maxId + 1;
+    saveProjects(); try{ localStorage.setItem(LAST_KEY, projects[0].id); }catch(e){}
+    renderSide(); thesisRerender();
+  }).catch(()=>{});
+  show('home', false);
+}
+
 /* ---------- Start ---------- */
 loadThesis();
 applyStatic();
-show(thesis ? 'home' : 'setup', false);
+if(DEMO && !thesis) demoSeed();
+else show(thesis ? 'home' : 'setup', false);
