@@ -177,6 +177,10 @@ Object.assign(STR.es, {
 
 /* ---------- Demo-Version (eigener Link /v4-demo/, eigener Speicher, Beispieldaten) ---------- */
 const DEMO = !!window.PS_DEMO;
+// Zeitraum direkt unter Phase 1 (Start) ändern
+Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
+Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
+Object.assign(STR.es, {ph_dates:'Tu periodo', ph_dates_hint:'¿Cambió el inicio o la entrega? Pon la nueva fecha aquí. Todos los plazos de tu plan se ajustan solos.', t_dates:'Periodo guardado, plazos ajustados'});
 Object.assign(STR.de, {demo_l:'Demo', demo_p:'Du siehst eine Beispiel-Thesis mit Beispieldaten. Probier alles aus: Deine Änderungen bleiben nur in diesem Browser und berühren die echte Version nicht.', demo_reset:'Demo zurücksetzen', t_demo_reset:'Demo zurückgesetzt'});
 Object.assign(STR.en, {demo_l:'Demo', demo_p:'You are looking at an example thesis with sample data. Try everything: your changes stay in this browser only and don’t touch the real version.', demo_reset:'Reset demo', t_demo_reset:'Demo reset'});
 Object.assign(STR.es, {demo_l:'Demo', demo_p:'Estás viendo una tesis de ejemplo con datos de muestra. Pruébalo todo: tus cambios solo quedan en este navegador y no tocan la versión real.', demo_reset:'Reiniciar demo', t_demo_reset:'Demo reiniciada'});
@@ -383,6 +387,7 @@ const ICO_BOOK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" st
 
 /* ---------- Speichern ---------- */
 const THESIS_KEY = DEMO ? 'ps4demo_thesis' : 'ps4_thesis';
+let keepPh = -1;
 let thesis = null, curTask = null, sf = null, resetAsk = false, olTpl = null, olConfirm = false, qSugg = [];
 function loadThesis(){
   try{ thesis = JSON.parse(localStorage.getItem(THESIS_KEY) || 'null'); }catch(e){ thesis = null; }
@@ -567,10 +572,10 @@ function renderHome(){
       <button class="tile" onclick="openTask('draft')"><div class="tv">${fmtN(ww)} <small>/ ${fmtN(totalWords())}</small></div><div class="tlb">${t('tl_w')}</div></button>
     </div>`;
   const phases = PHASES.map((ph,i)=>{ const st = phaseState(i), c = phaseCount(i), from = atDate(ph.f[0]), to = atDate(ph.f[1]);
-    return `<details class="ph" id="ph${i}" ${i===cp?'open':''}><summary><span class="pn ${st}">${st==='done'?'✓':i+1}</span>
+    return `<details class="ph" id="ph${i}" ${i===cp||i===keepPh?'open':''}><summary><span class="pn ${st}">${st==='done'?'✓':i+1}</span>
       <div style="min-width:0"><div class="ph-t">${tx(ph.t)}</div><div class="ph-d">${tx(ph.d)}</div></div>
       <div class="ph-c">${t('ph_count',{d:c.d,n:c.n})}<br>${dFmt(from)} – ${dFmt(to)}</div><span class="car">▾</span></summary>
-      <div class="ph-body">${phaseTasks(i).map(taskRow).join('')}</div></details>`; }).join('');
+      <div class="ph-body">${i===0 ? phDatesBox() : ''}${phaseTasks(i).map(taskRow).join('')}</div></details>`; }).join('');
   document.getElementById('homeBox').innerHTML = `${demoBanner()}
     <div class="hero">
       <p class="ty">${esc(tx(ty.t))}${thesis.field ? ' · '+esc(thesis.field) : ''}</p>
@@ -586,6 +591,22 @@ function renderHome(){
     ${phases}
     <div class="btnrow"><button class="sbtn" onclick="openSetup()">${t('h_edit')}</button><button class="sbtn" onclick="openLit()">${t('nv_lit')}</button><button class="sbtn" onclick="newSearch()">${t('lt_new')}</button></div>
     <details class="howd"><summary>${t('h_missing_sum')}</summary><div class="card soft" style="margin-top:8px"><div class="note-miss">${t('h_missing')}</div></div></details>`;
+}
+function phDatesBox(){
+  return `<div style="padding:12px 8px 4px;border-bottom:1px solid var(--line)">
+    <p style="margin:0 0 8px;font-size:14px;font-weight:600">${t('ph_dates')}</p>
+    <div class="fld2">
+      <label class="fld" style="margin:0"><span>${t('su_start')}</span><input class="th-in" type="date" value="${thesis.start}" onchange="phDate('start',this.value)"></label>
+      <label class="fld" style="margin:0"><span>${t('su_due')}</span><input class="th-in" type="date" value="${thesis.due}" onchange="phDate('due',this.value)"></label>
+    </div>
+    <p class="hint" style="margin:8px 0 6px">${t('ph_dates_hint')}</p></div>`;
+}
+function phDate(k, v){
+  const st = k==='start' ? v : thesis.start, du = k==='due' ? v : thesis.due;
+  keepPh = 0;
+  if(!v || dParse(du) <= dParse(st)){ toast(t('su_err_dates')); renderHome(); keepPh = -1; return; }
+  if(thesis[k] !== v){ thesis[k] = v; saveThesis(); toast(t('t_dates')); }
+  renderHome(); renderThesisNav(); keepPh = -1;
 }
 function taskRow(tk){
   const d = isDone(tk), di = dueInfo(tk);
