@@ -185,6 +185,10 @@ Object.assign(STR.es, {nx_l:'Lo siguiente', nx_open:'Abrir tarea', nx_search:'Bu
 Object.assign(STR.de, {hs_l:'Literatur finden', hs_ph:'Thema oder Frage eingeben', hs_go:'Suchen', hs_own:'Eigene Quelle prüfen', hs_q:'Aus meiner Forschungsfrage'});
 Object.assign(STR.en, {hs_l:'Find literature', hs_ph:'Enter a topic or question', hs_go:'Search', hs_own:'Check my own source', hs_q:'From my research question'});
 Object.assign(STR.es, {hs_l:'Encontrar literatura', hs_ph:'Escribe un tema o una pregunta', hs_go:'Buscar', hs_own:'Comprobar fuente propia', hs_q:'Desde mi pregunta'});
+// Zeitleiste: Meilensteine, Puffer, Daten anklickbar
+Object.assign(STR.de, {ms_reg:'Anmeldung {d}', ms_reg_open:'Anmeldung: Datum noch offen', ms_buf:'Puffer für Korrektur und Druck ab {d}', ms_edit:'Datum ändern'});
+Object.assign(STR.en, {ms_reg:'Registration {d}', ms_reg_open:'Registration: date still open', ms_buf:'Buffer for revision and printing from {d}', ms_edit:'Change date'});
+Object.assign(STR.es, {ms_reg:'Inscripción {d}', ms_reg_open:'Inscripción: fecha aún abierta', ms_buf:'Margen para corrección e impresión desde {d}', ms_edit:'Cambiar fecha'});
 // Zeitraum direkt unter Phase 1 (Start) ändern
 Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
 Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
@@ -566,8 +570,9 @@ function renderHome(){
   const span = daysBetween(a, b) || 1, pos = daysBetween(a, td) / span;
   const marker = pos >= 0 && pos <= 1 ? `<div class="today ${pos<.08?'l':pos>.92?'r':''}" style="left:calc(${(pos*100).toFixed(2)}% - 1px)"><span>${t('h_todayl')}</span></div>` : '';
   const timeline = `<div class="tlwrap"><div class="tl">${PHASES.map((ph,i)=>{ const st = phaseState(i);
-      return `<button class="sp ${st}" style="flex:${((ph.f[1]-ph.f[0])*100).toFixed(1)} 1 0" onclick="goPhase(${i})" title="${esc(tx(ph.t))}">${st==='done'?'✓ ':''}${esc(tx(ph.s))}</button>`; }).join('')}${marker}</div>
-    <div class="tldates"><span>${dFmt(a)}</span><span>${dFmt(b)}</span></div></div>`;
+      return `<button class="sp ${st}${i===PHASES.length-1?' buf':''}" style="flex:${((ph.f[1]-ph.f[0])*100).toFixed(1)} 1 0" onclick="goPhase(${i})" title="${esc(tx(ph.t))}">${st==='done'?'✓ ':''}${esc(tx(ph.s))}</button>`; }).join('')}${marker}${regMarker(a, span)}</div>
+    <div class="tldates"><button class="tldb" onclick="editDates('start')" title="${esc(t('ms_edit'))}">${t('su_start')} ${dFmt(a)}</button><button class="tldb" onclick="editDates('due')" title="${esc(t('ms_edit'))}">${t('su_due')} ${dFmt(b)}</button></div>
+    <div class="mslist"><button class="msi" onclick="openTask('register')"><i class="msd"></i>${thesis.regDate ? t('ms_reg',{d:dFmt(dParse(thesis.regDate))}) : t('ms_reg_open')}</button><button class="msi" onclick="goPhase(${PHASES.length-1})"><i class="msb"></i>${t('ms_buf',{d:dFmt(atDate(PHASES[PHASES.length-1].f[0]))})}</button></div></div>`;
   const title = thesis.title || thesis.topic;
   const cp = curPhase();
   const next = TASKS.filter(x=>!x.opt && !isDone(x)).slice(0, 3);
@@ -633,6 +638,17 @@ function homeSearch(){
 function homeSearchGo(){
   const q = (document.getElementById('hsIn')?.value || '').replace(/\s+/g,' ').trim();
   if(q) searchFor(q); else newSearch();
+}
+/* Zeitleiste: Anmeldung als Raute auf dem Balken, Daten direkt ändern */
+function regMarker(a, span){
+  if(!thesis.regDate) return '';
+  const p = daysBetween(a, dParse(thesis.regDate)) / span;
+  if(!(p >= 0 && p <= 1)) return '';
+  return `<i class="msd on" style="left:${(p*100).toFixed(2)}%" title="${esc(t('ms_reg',{d:dFmt(dParse(thesis.regDate))}))}"></i>`;
+}
+function editDates(k){
+  goPhase(0);
+  setTimeout(()=>{ const i = document.querySelectorAll('#ph0 input[type=date]')[k==='due'?1:0]; if(i) i.focus({preventScroll:true}); }, 450);
 }
 function phDatesBox(){
   return `<div style="padding:12px 8px 4px;border-bottom:1px solid var(--line)">

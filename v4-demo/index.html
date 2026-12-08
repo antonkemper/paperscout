@@ -494,6 +494,17 @@
   .demoline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font-size:13px;color:var(--muted);padding:0 2px 10px;margin:0 0 12px;border-bottom:1px solid var(--line)}
   .demoline b{color:var(--ink)}
   .demoline .linkbtn{padding:2px 0}
+  /* Zeitleiste: Meilensteine und Puffer */
+  .tl .sp.buf{background-image:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,currentColor 22%,transparent) 5px 8px)}
+  .tldates{align-items:center}
+  .tldb{border:0;background:none;padding:2px 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;border-bottom:1px dashed var(--line)}
+  .tldb:hover{color:var(--brand);border-bottom-color:var(--brand)}
+  .msd{display:inline-block;width:9px;height:9px;background:var(--warn);transform:rotate(45deg);border-radius:1px;flex:none}
+  .tl .msd.on{position:absolute;bottom:-5px;margin-left:-5px;border:2px solid var(--card);width:11px;height:11px;pointer-events:none}
+  .msb{display:inline-block;width:14px;height:10px;border-radius:2px;flex:none;background:var(--soft2) repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--muted) 45%,transparent) 3px 5px)}
+  .mslist{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0}
+  .msi{display:inline-flex;align-items:center;gap:7px;border:0;background:none;padding:2px 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:left}
+  .msi:hover{color:var(--brand)}
 </style>
 </head>
 <body>
