@@ -189,9 +189,9 @@ Object.assign(STR.es, {hs_l:'Encontrar literatura', hs_ph:'Escribe un tema o una
 Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
 Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
 Object.assign(STR.es, {ph_dates:'Tu periodo', ph_dates_hint:'¿Cambió el inicio o la entrega? Pon la nueva fecha aquí. Todos los plazos de tu plan se ajustan solos.', t_dates:'Periodo guardado, plazos ajustados'});
-Object.assign(STR.de, {demo_l:'Demo', demo_p:'Du siehst eine Beispiel-Thesis mit Beispieldaten. Probier alles aus: Deine Änderungen bleiben nur in diesem Browser und berühren die echte Version nicht.', demo_reset:'Demo zurücksetzen', t_demo_reset:'Demo zurückgesetzt'});
-Object.assign(STR.en, {demo_l:'Demo', demo_p:'You are looking at an example thesis with sample data. Try everything: your changes stay in this browser only and don’t touch the real version.', demo_reset:'Reset demo', t_demo_reset:'Demo reset'});
-Object.assign(STR.es, {demo_l:'Demo', demo_p:'Estás viendo una tesis de ejemplo con datos de muestra. Pruébalo todo: tus cambios solo quedan en este navegador y no tocan la versión real.', demo_reset:'Reiniciar demo', t_demo_reset:'Demo reiniciada'});
+Object.assign(STR.de, {demo_s:'Beispieldaten. Deine Änderungen bleiben nur in diesem Browser.', demo_l:'Demo', demo_p:'Du siehst eine Beispiel-Thesis mit Beispieldaten. Probier alles aus: Deine Änderungen bleiben nur in diesem Browser und berühren die echte Version nicht.', demo_reset:'Demo zurücksetzen', t_demo_reset:'Demo zurückgesetzt'});
+Object.assign(STR.en, {demo_s:'Sample data. Your changes stay in this browser only.', demo_l:'Demo', demo_p:'You are looking at an example thesis with sample data. Try everything: your changes stay in this browser only and don’t touch the real version.', demo_reset:'Reset demo', t_demo_reset:'Demo reset'});
+Object.assign(STR.es, {demo_s:'Datos de ejemplo. Tus cambios solo quedan en este navegador.', demo_l:'Demo', demo_p:'Estás viendo una tesis de ejemplo con datos de muestra. Pruébalo todo: tus cambios solo quedan en este navegador y no tocan la versión real.', demo_reset:'Reiniciar demo', t_demo_reset:'Demo reiniciada'});
 if(DEMO){ ['de','en','es'].forEach(l=>{ STR[l].doc_title = STR[l].doc_title + ' (Demo)'; }); }
 
 /* ---------- Art der Arbeit (Richtwerte, maßgeblich ist die Prüfungsordnung) ---------- */
@@ -968,7 +968,7 @@ function litExport(kind){
 /* ---------- Demo: Beispiel-Thesis mitten in der Arbeit, Daten relativ zu heute ---------- */
 function demoBanner(){
   if(!DEMO) return '';
-  return `<div class="resume" style="margin:0 0 12px"><p class="rl">${t('demo_l')}</p><p class="rm" style="margin:0 0 8px;color:var(--ink)">${t('demo_p')}</p><button class="sbtn" onclick="demoReset()">${t('demo_reset')}</button></div>`;
+  return `<div class="demoline" title="${esc(t('demo_p'))}"><span><b>${t('demo_l')}</b> · ${t('demo_s')}</span><button class="linkbtn" onclick="demoReset()">${t('demo_reset')}</button></div>`;
 }
 function demoReset(){
   try{ ['ps4demo_thesis','ps4demo_projects','ps4demo_last'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
