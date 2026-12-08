@@ -513,58 +513,6 @@
   .sitline span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .sitline b{color:var(--ink);font-weight:600}
   .sitline:hover{color:var(--ink)}
-  /* ===== Farben nach der 60-30-10-Regel =====
-     60 % Basis:        Pantone 19-4916 TCX Pacific      #1f595b  (Hintergrund, Kopfzeile, Leiste)
-     30 % Komplementär: Pantone 11-0601 TCX Bright White #f4f9ff  (Arbeitsfläche, Karten)
-     10 % Akzent:       Pantone 16-1542 TCX Fresh Salmon #ff7f6a  (Hauptknöpfe, Fortschritt, Heute, nächster Schritt)
-     Hex-Werte sind Pantones Bildschirm-Annäherungen. */
-  :root{
-    --pac:#1f595b; --pac-hi:#2b6b6d; --wht:#f4f9ff; --acc:#ff7f6a; --acc-ink:#10292a; --page:#1f595b;
-    --bg:#f4f9ff; --card:#ffffff; --ink:#12393a; --muted:#4b6869; --line:#d2e0e1;
-    --soft:#eaf3f4; --soft2:#dbe8e9; --inv:#ffffff;
-    --brand:#1f595b; --brand-soft:#e1eeee; --brand-line:#a9c8c8; --btn:#ff7f6a;
-    --neutral-ink:#2f4d4e; --toast-bg:#12393a; --toast-ink:#f4f9ff;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --page:#0f3233; --pac-hi:#1a4547;
-      --bg:#163d3f; --card:#1d494b; --ink:#eef5f5; --muted:#a6c2c2; --line:#2d5b5d;
-      --soft:#1a4446; --soft2:#255557; --inv:#0f3233;
-      --brand:#9fd0d0; --brand-soft:#22504f; --brand-line:#3b6e6f; --btn:#ff7f6a;
-      --neutral-ink:#cfe0e0; --toast-bg:#f4f9ff; --toast-ink:#12393a;
-    }
-  }
-  :root[data-theme="dark"]{
-    --page:#0f3233; --pac-hi:#1a4547;
-    --bg:#163d3f; --card:#1d494b; --ink:#eef5f5; --muted:#a6c2c2; --line:#2d5b5d;
-    --soft:#1a4446; --soft2:#255557; --inv:#0f3233;
-    --brand:#9fd0d0; --brand-soft:#22504f; --brand-line:#3b6e6f; --btn:#ff7f6a;
-    --neutral-ink:#cfe0e0; --toast-bg:#f4f9ff; --toast-ink:#12393a;
-  }
-  /* 60 %: Seite, Kopfzeile und Leiste in Pacific, Schrift dort hell */
-  html,body{background:var(--page)}
-  .topbar,aside{
-    --card:var(--pac-hi); --ink:#f4f9ff; --muted:#b9d3d3; --line:rgba(244,249,255,.16);
-    --soft:rgba(244,249,255,.08); --soft2:rgba(244,249,255,.14);
-    --brand:#f4f9ff; --brand-soft:rgba(244,249,255,.13); --brand-line:rgba(244,249,255,.35);
-    color:var(--ink);
-  }
-  .topbar{background:var(--page);border-bottom:1px solid rgba(244,249,255,.12)}
-  aside{background:var(--page);border-left:1px solid rgba(244,249,255,.12)}
-  /* 30 %: Arbeitsfläche als helles Blatt */
-  .content{background:var(--bg);border-radius:18px;margin:16px auto 28px;width:calc(100% - 32px);padding:20px 20px 80px}
-  @media (max-width:520px){ .content{width:calc(100% - 16px);margin:8px auto 16px;padding:14px 14px 72px;border-radius:14px} }
-  /* 10 %: Akzent mit dunkler Schrift */
-  .btn.primary,.sbtn.pri,.obtn,.proj .pbtns button.pok{color:var(--acc-ink)}
-  .topbar .mark{background:var(--acc);color:var(--acc-ink)}
-  .pbar i,.navbar-p i{background:var(--acc)}
-  .tl .today{background:var(--acc);width:3px}
-  .tl .today span{color:var(--acc)}
-  .hero .tl .today span{color:var(--ink)}
-  /* Basisfarbe für Struktur: aktuelle Phase, gewählte Optionen */
-  .tl .sp.now,.pn.now{background:var(--brand);color:var(--card)}
-  aside .pn.now{background:var(--acc);color:var(--acc-ink)}
-  .seg button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
 </style>
 </head>
 <body>
