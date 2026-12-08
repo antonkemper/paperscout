@@ -181,6 +181,10 @@ const DEMO = !!window.PS_DEMO;
 Object.assign(STR.de, {nx_l:'Als Nächstes', nx_open:'Aufgabe öffnen', nx_search:'Quellen suchen', nx_basic:'Grundrecherche starten', nx_after:'Danach', nx_src:'{n} von {g} Quellen gemerkt'});
 Object.assign(STR.en, {nx_l:'Next up', nx_open:'Open task', nx_search:'Find sources', nx_basic:'Start background search', nx_after:'After that', nx_src:'{n} of {g} sources saved'});
 Object.assign(STR.es, {nx_l:'Lo siguiente', nx_open:'Abrir tarea', nx_search:'Buscar fuentes', nx_basic:'Empezar búsqueda básica', nx_after:'Después', nx_src:'{n} de {g} fuentes guardadas'});
+// Übersicht: Suchfeld mit der Forschungsfrage
+Object.assign(STR.de, {hs_l:'Literatur finden', hs_ph:'Thema oder Frage eingeben', hs_go:'Suchen', hs_own:'Eigene Quelle prüfen', hs_q:'Aus meiner Forschungsfrage'});
+Object.assign(STR.en, {hs_l:'Find literature', hs_ph:'Enter a topic or question', hs_go:'Search', hs_own:'Check my own source', hs_q:'From my research question'});
+Object.assign(STR.es, {hs_l:'Encontrar literatura', hs_ph:'Escribe un tema o una pregunta', hs_go:'Buscar', hs_own:'Comprobar fuente propia', hs_q:'Desde mi pregunta'});
 // Zeitraum direkt unter Phase 1 (Start) ändern
 Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
 Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
@@ -567,8 +571,8 @@ function renderHome(){
   const title = thesis.title || thesis.topic;
   const cp = curPhase();
   const next = TASKS.filter(x=>!x.opt && !isDone(x)).slice(0, 3);
-  const nowBlock = cp < 0 ? `<div class="card soft"><p style="margin:0;font-weight:600">${t('h_alldone')}</p></div>`
-    : nextCard(next[0], cp) + (next.length > 1 ? `<h2>${t('nx_after')}</h2><div class="card" style="padding:4px 8px">${next.slice(1).map(taskRow).join('')}</div>` : '');
+  const nowBlock = (cp < 0 ? `<div class="card soft"><p style="margin:0;font-weight:600">${t('h_alldone')}</p></div>` : nextCard(next[0], cp))
+    + homeSearch() + (cp >= 0 && next.length > 1 ? `<h2>${t('nx_after')}</h2><div class="card" style="padding:4px 8px">${next.slice(1).map(taskRow).join('')}</div>` : '');
   const saved = allSaved().length, ww = wordsWritten();
   const tiles = `<div class="tiles">
       <button class="tile" onclick="openLit()"><div class="tv">${saved} <small>/ ${srcGoal()}</small></div><div class="tlb">${t('tl_src')}</div></button>
@@ -618,6 +622,17 @@ function nextCard(tk, cp){
       <div class="nxm"><p class="nxt" onclick="openTask('${tk.id}')">${esc(taskT(tk))}</p><p class="nxs">${esc(sub)}</p></div></div>
     <div class="nxb"><button class="btn primary" onclick="${a.f}">${a.l}</button>${a.f.startsWith('openTask') ? '' : `<button class="linkbtn" onclick="openTask('${tk.id}')">${t('nx_open')} ›</button>`}</div>
   </div>`;
+}
+/* Suchfeld auf der Übersicht, vorbelegt mit der Forschungsfrage */
+function homeSearch(){
+  const q = thesis.question || thesis.title || thesis.topic || '';
+  return `<div class="hsbox"><p class="hsl">${t('hs_l')}</p>
+    <form class="hsrow" onsubmit="event.preventDefault();homeSearchGo()"><input id="hsIn" class="th-in" maxlength="300" value="${esc(q)}" placeholder="${esc(t('hs_ph'))}" aria-label="${esc(t('hs_l'))}"><button class="btn primary" type="submit">${t('hs_go')}</button></form>
+    <div class="hschips">${thesis.question ? `<button class="sbtn" onclick="document.getElementById('hsIn').value=thesis.question;homeSearchGo()">${t('hs_q')}</button>` : ''}<button class="sbtn" onclick="checkOwn()">${t('hs_own')}</button><button class="sbtn" onclick="openLit()">${t('nv_lit')} · ${allSaved().length}</button></div></div>`;
+}
+function homeSearchGo(){
+  const q = (document.getElementById('hsIn')?.value || '').replace(/\s+/g,' ').trim();
+  if(q) searchFor(q); else newSearch();
 }
 function phDatesBox(){
   return `<div style="padding:12px 8px 4px;border-bottom:1px solid var(--line)">
