@@ -177,6 +177,10 @@ Object.assign(STR.es, {
 
 /* ---------- Demo-Version (eigener Link /v4-demo/, eigener Speicher, Beispieldaten) ---------- */
 const DEMO = !!window.PS_DEMO;
+// Übersicht: ein großer nächster Schritt
+Object.assign(STR.de, {nx_l:'Als Nächstes', nx_open:'Aufgabe öffnen', nx_search:'Quellen suchen', nx_basic:'Grundrecherche starten', nx_after:'Danach', nx_src:'{n} von {g} Quellen gemerkt'});
+Object.assign(STR.en, {nx_l:'Next up', nx_open:'Open task', nx_search:'Find sources', nx_basic:'Start background search', nx_after:'After that', nx_src:'{n} of {g} sources saved'});
+Object.assign(STR.es, {nx_l:'Lo siguiente', nx_open:'Abrir tarea', nx_search:'Buscar fuentes', nx_basic:'Empezar búsqueda básica', nx_after:'Después', nx_src:'{n} de {g} fuentes guardadas'});
 // Zeitraum direkt unter Phase 1 (Start) ändern
 Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
 Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
@@ -564,7 +568,7 @@ function renderHome(){
   const cp = curPhase();
   const next = TASKS.filter(x=>!x.opt && !isDone(x)).slice(0, 3);
   const nowBlock = cp < 0 ? `<div class="card soft"><p style="margin:0;font-weight:600">${t('h_alldone')}</p></div>`
-    : `<h2>${t('h_now')} · ${t('h_now_p',{n:cp+1, p:esc(tx(PHASES[cp].t))})}</h2><div class="card" style="padding:4px 8px">${next.map(taskRow).join('')}</div>`;
+    : nextCard(next[0], cp) + (next.length > 1 ? `<h2>${t('nx_after')}</h2><div class="card" style="padding:4px 8px">${next.slice(1).map(taskRow).join('')}</div>` : '');
   const saved = allSaved().length, ww = wordsWritten();
   const tiles = `<div class="tiles">
       <button class="tile" onclick="openLit()"><div class="tv">${saved} <small>/ ${srcGoal()}</small></div><div class="tlb">${t('tl_src')}</div></button>
@@ -585,12 +589,35 @@ function renderHome(){
       <div class="pmeta"><span>${t('h_prog',{p:p.pct})}</span><span>${t('h_prog_n',{d:p.d, n:p.n})}</span></div>
       ${timeline}
     </div>
-    ${tiles}
     ${nowBlock}
+    ${tiles}
     <h2>${t('h_phases')}</h2>
     ${phases}
     <div class="btnrow"><button class="sbtn" onclick="openSetup()">${t('h_edit')}</button><button class="sbtn" onclick="openLit()">${t('nv_lit')}</button><button class="sbtn" onclick="newSearch()">${t('lt_new')}</button></div>
     <details class="howd"><summary>${t('h_missing_sum')}</summary><div class="card soft" style="margin-top:8px"><div class="note-miss">${t('h_missing')}</div></div></details>`;
+}
+/* Großer nächster Schritt: Knopf startet direkt die passende Aktion */
+function nextAction(tk){
+  if(tk.id==='lit') return {l:t('nx_search'), f:"nextGo('lit')"};
+  if(tk.id==='basic' && (thesis.topic || thesis.title)) return {l:t('nx_basic'), f:"nextGo('basic')"};
+  if(tk.id==='sources') return {l:t('lt_open'), f:'openLit()'};
+  return {l:t('nx_open'), f:`openTask('${tk.id}')`};
+}
+function nextGo(k){
+  if(k==='lit'){ if(thesis.question) searchFor(thesis.question); else newSearch(); }
+  else if(k==='basic') searchFor(thesis.topic || thesis.title);
+}
+function nextCard(tk, cp){
+  if(!tk) return '';
+  const di = dueInfo(tk), a = nextAction(tk);
+  const why = tx(useAlt(tk) && tk.alt.why ? tk.alt.why : tk.why) || '';
+  const sub = (tk.id==='lit' || tk.id==='sources') ? t('nx_src',{n:allSaved().length, g:srcGoal()}) : (why.match(/^.*?[.!?](\s|$)/) || [why])[0].trim();
+  return `<div class="nxcard ${di.cls}">
+    <p class="nxl">${t('nx_l')} · ${t('h_now_p',{n:cp+1, p:esc(tx(PHASES[cp].t))})}${di.txt ? ` · <span class="tdue ${di.cls}">${di.txt}</span>` : ''}</p>
+    <div class="nxrow"><button class="tck" onclick="toggleTask('${tk.id}',event)" aria-pressed="false" aria-label="${esc(t('tk_done'))}"></button>
+      <div class="nxm"><p class="nxt" onclick="openTask('${tk.id}')">${esc(taskT(tk))}</p><p class="nxs">${esc(sub)}</p></div></div>
+    <div class="nxb"><button class="btn primary" onclick="${a.f}">${a.l}</button>${a.f.startsWith('openTask') ? '' : `<button class="linkbtn" onclick="openTask('${tk.id}')">${t('nx_open')} ›</button>`}</div>
+  </div>`;
 }
 function phDatesBox(){
   return `<div style="padding:12px 8px 4px;border-bottom:1px solid var(--line)">
