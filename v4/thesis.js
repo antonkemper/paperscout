@@ -189,6 +189,11 @@ Object.assign(STR.es, {hs_l:'Encontrar literatura', hs_ph:'Escribe un tema o una
 Object.assign(STR.de, {ms_reg:'Anmeldung {d}', ms_reg_open:'Anmeldung: Datum noch offen', ms_buf:'Puffer für Korrektur und Druck ab {d}', ms_edit:'Datum ändern'});
 Object.assign(STR.en, {ms_reg:'Registration {d}', ms_reg_open:'Registration: date still open', ms_buf:'Buffer for revision and printing from {d}', ms_edit:'Change date'});
 Object.assign(STR.es, {ms_reg:'Inscripción {d}', ms_reg_open:'Inscripción: fecha aún abierta', ms_buf:'Margen para corrección e impresión desde {d}', ms_edit:'Cambiar fecha'});
+// Einrichten: eigene Situation frei beschreiben
+Object.assign(STR.de, {st_own:'Eigene Situation', st_own_l:'Beschreib kurz, wo du gerade stehst', st_own_ph:'z. B. Ich habe ein Thema, suche aber noch eine Betreuung. Die Anmeldung ist im Januar.', st_own_hint:'Dein Plan startet beim ersten Schritt. Was du schon erledigt hast, hakst du danach einfach ab.', st_sit:'Deine Situation', st_sit_opt:'Deine Situation (optional)'});
+Object.assign(STR.en, {st_own:'My own situation', st_own_l:'Briefly describe where you are right now', st_own_ph:'e.g. I have a topic but am still looking for a supervisor. Registration is in January.', st_own_hint:'Your plan starts at the first step. Simply tick off what you have already done.', st_sit:'Your situation', st_sit_opt:'Your situation (optional)'});
+Object.assign(STR.es, {st_own:'Mi situación', st_own_l:'Describe brevemente dónde estás ahora', st_own_ph:'p. ej. Tengo tema, pero aún busco tutor/a. La inscripción es en enero.', st_own_hint:'Tu plan empieza en el primer paso. Lo que ya hayas hecho, simplemente márcalo después.', st_sit:'Tu situación', st_sit_opt:'Tu situación (opcional)'});
+const ICO_PEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 // Zeitraum direkt unter Phase 1 (Start) ändern
 Object.assign(STR.de, {ph_dates:'Dein Zeitraum', ph_dates_hint:'Beginn oder Abgabe verschoben? Trag das neue Datum hier ein. Alle Fristen im Plan passen sich automatisch an.', t_dates:'Zeitraum gespeichert, Fristen angepasst'});
 Object.assign(STR.en, {ph_dates:'Your time frame', ph_dates_hint:'Start or due date changed? Enter the new date here. All deadlines in your plan adjust automatically.', t_dates:'Time frame saved, deadlines adjusted'});
@@ -505,8 +510,8 @@ function renderThesisNav(){
 /* ---------- Einrichten / Plan bearbeiten ---------- */
 function sfInit(){
   const td = today0();
-  sf = thesis ? {type:thesis.type, field:thesis.field||'', topic:thesis.topic||'', start:thesis.start, due:thesis.due, stage:0, dueTouched:true}
-              : {type:'ba', field:'', topic:'', start:dIso(td), due:dIso(addDays(td, TYPES.ba.weeks*7)), stage:0, dueTouched:false};
+  sf = thesis ? {type:thesis.type, field:thesis.field||'', topic:thesis.topic||'', start:thesis.start, due:thesis.due, stage:0, dueTouched:true, situation:thesis.situation||''}
+              : {type:'ba', field:'', topic:'', start:dIso(td), due:dIso(addDays(td, TYPES.ba.weeks*7)), stage:0, dueTouched:false, situation:''};
 }
 function renderSetup(){
   if(!sf) sfInit();
@@ -524,7 +529,10 @@ function renderSetup(){
         <label class="fld"><span>${t('su_due')}</span><input class="th-in" type="date" value="${sf.due}" onchange="sfDate('due',this.value)"></label>
       </div>
       <p class="hint" style="margin:-6px 0 16px">${t('su_due_hint',{type:tx(ty.tl), w:ty.weeks})}</p>
-      ${edit ? '' : `<div class="fld"><span>${t('su_stage')}</span><div class="seg">${STAGES.map((s,i)=>`<button class="${sf.stage===i?'on':''}" onclick="sf.stage=${i};renderSetup()">${tx(s.t)}</button>`).join('')}</div></div>`}
+      ${edit
+        ? `<label class="fld"><span>${t('st_sit_opt')}</span><textarea id="sitIn" class="sit" maxlength="600" placeholder="${esc(t('st_own_ph'))}" oninput="sf.situation=this.value">${esc(sf.situation)}</textarea></label>`
+        : `<div class="fld"><span>${t('su_stage')}</span><div class="seg">${STAGES.map((s,i)=>`<button class="${sf.stage===i?'on':''}" onclick="sf.stage=${i};renderSetup()">${tx(s.t)}</button>`).join('')}<button class="pen ${sf.stage==='own'?'on':''}" onclick="sf.stage='own';renderSetup();document.getElementById('sitIn')?.focus()">${ICO_PEN}${t('st_own')}</button></div>
+          ${sf.stage==='own' ? `<label class="fld" style="margin:12px 0 0"><span>${t('st_own_l')}</span><textarea id="sitIn" class="sit" maxlength="600" placeholder="${esc(t('st_own_ph'))}" oninput="sf.situation=this.value">${esc(sf.situation)}</textarea></label><p class="hint" style="margin:6px 0 0">${t('st_own_hint')}</p>` : ''}</div>`}
       <button class="btn primary" onclick="sfSave()">${t(edit?'su_save':'su_go')}</button>
     </div>
     ${edit
@@ -545,8 +553,9 @@ function sfSave(){
   const isNew = !thesis;
   if(isNew){
     thesis = {v:1, created:Date.now(), done:{}, notes:{}, checks:{}, ideas:[], outline:[]};
-    STAGES[sf.stage].done.forEach(id=>{ thesis.done[id] = true; });
+    (STAGES[sf.stage]?.done || []).forEach(id=>{ thesis.done[id] = true; });
   }
+  if(!isNew || sf.stage==='own') thesis.situation = (sf.situation||'').trim();
   thesis.type = sf.type; thesis.field = sf.field.trim(); thesis.start = sf.start; thesis.due = sf.due;
   const tp = sf.topic.replace(/\s+/g,' ').trim();
   thesis.topic = tp;
@@ -594,6 +603,7 @@ function renderHome(){
       <p class="ty">${esc(tx(ty.t))}${thesis.field ? ' · '+esc(thesis.field) : ''}</p>
       <p class="tt ${title?'':'ph'}">${title ? esc(title) : t('h_notopic')}</p>
       ${cd}
+      ${thesis.situation ? `<button class="sitline" onclick="openSetup()" title="${esc(t('h_edit'))}">${ICO_PEN}<span><b>${t('st_sit')}:</b> ${esc(thesis.situation)}</span></button>` : ''}
       <div class="pbar"><i style="width:${p.pct}%"></i></div>
       <div class="pmeta"><span>${t('h_prog',{p:p.pct})}</span><span>${t('h_prog_n',{d:p.d, n:p.n})}</span></div>
       ${timeline}
