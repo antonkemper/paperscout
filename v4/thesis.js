@@ -1436,6 +1436,269 @@ toggleTask = function(id, ev){ const was = !!thesis.done.submit; _toggleTaskCf(i
 const _clSetCf = clSet;
 clSet = function(id, k, el){ const was = !!thesis.done.submit; _clSetCf(id, k, el); if(!was && thesis.done.submit) celebrate(); };
 
+/* ===================== Arbeit prüfen: Datei hochladen, Prüfung mit festen Regeln ===================== */
+Object.assign(STR.de, {
+  rv_h:'KI-Check deiner Arbeit', rv_beta:'Beta', rv_p:'Lade deine Arbeit hoch. Sie wird nur in deinem Browser gelesen und verlässt dein Gerät nicht.',
+  rv_drop:'Datei hierher ziehen oder auswählen', rv_types:'PDF, Word (.docx) oder Text (.txt)', rv_pick:'Datei auswählen',
+  rv_busy:'Deine Arbeit wird geprüft …', rv_s1:'Text auslesen', rv_s2:'Gliederung erkennen', rv_s3:'Zitate und Literaturverzeichnis abgleichen', rv_s4:'Stil prüfen',
+  rv_err:'Die Datei konnte nicht gelesen werden. Versuch es mit einer anderen Datei oder als .docx.', rv_err_type:'Dieses Format wird nicht unterstützt. Bitte PDF, .docx oder .txt.', rv_err_empty:'In der Datei wurde kaum Text gefunden. Bei eingescannten PDFs geht das leider nicht.',
+  rv_rep:'Prüfbericht', rv_file:'{f} · {n} Wörter · geprüft am {d}', rv_sum:'{ok} in Ordnung · {w} Hinweise', rv_again:'Neue Version prüfen',
+  rv_rules:'Diese Version prüft mit festen Regeln: Umfang, Aufbau, Zitate und Stil. Eine inhaltliche Bewertung durch KI ist in Vorbereitung.',
+  rc_len:'Umfang', rc_len_ok:'{n} Wörter im Text. Das passt zu deinem Ziel von etwa {g} Wörtern.', rc_len_lo:'{n} Wörter im Text. Dein Ziel sind etwa {g}. Es fehlen noch rund {d}.', rc_len_hi:'{n} Wörter im Text. Das sind rund {d} mehr als dein Ziel von {g}. Prüf, ob deine Prüfungsordnung eine Obergrenze hat.',
+  rc_len_note:'Ohne Literaturverzeichnis gezählt.',
+  rc_str:'Aufbau', rc_str_ok:'Einleitung, Fazit und Literaturverzeichnis gefunden.', rc_str_miss:'Nicht gefunden: {l}. Prüf, ob die Überschriften eindeutig benannt sind.', rc_str_h:'Erkannte Überschriften',
+  rc_intro:'Einleitung', rc_concl:'Fazit oder Schluss', rc_refs:'Literaturverzeichnis',
+  rc_q:'Forschungsfrage', rc_q_none:'Du hast in PaperScout noch keine Forschungsfrage eingetragen. Dann kann nicht geprüft werden, ob Einleitung und Fazit sie aufgreifen.', rc_q_ok:'Die Kernbegriffe deiner Forschungsfrage kommen in Einleitung und Fazit vor.', rc_q_part:'Diese Kernbegriffe deiner Frage fehlen im {s}: {l}. Greif die Frage dort ausdrücklich auf.', rc_q_nosec:'Einleitung oder Fazit wurden nicht erkannt. Deshalb konnte nicht geprüft werden, ob die Frage dort vorkommt.',
+  rc_cit:'Zitate und Literaturverzeichnis', rc_cit_ok:'{c} Zitate im Text, {r} Einträge im Verzeichnis. Jedes geprüfte Zitat hat einen passenden Eintrag.', rc_cit_miss:'{m} von {c} Zitaten haben keinen passenden Eintrag im Verzeichnis.', rc_cit_unused:'{u} Einträge im Verzeichnis werden im Text anscheinend nicht zitiert.', rc_cit_unused1:'1 Eintrag im Verzeichnis wird im Text anscheinend nicht zitiert.', rc_cit_none:'Im Text wurden keine Zitate im Format (Autor, Jahr) oder [1] erkannt.', rc_cit_norefs:'Kein Literaturverzeichnis gefunden. Dann können Zitate nicht abgeglichen werden.', rc_cit_num:'{c} Zitate im Zahlenformat, {r} Einträge im Verzeichnis.', rc_cit_num_bad:'Im Text wird bis Nummer {m} zitiert, das Verzeichnis hat aber nur {r} Einträge.',
+  rc_miss_l:'Ohne Eintrag', rc_unused_l:'Nicht zitiert',
+  rc_sent:'Satzlänge', rc_sent_ok:'Im Schnitt {a} Wörter pro Satz. Gut lesbar.', rc_sent_long:'{n} Sätze haben mehr als 35 Wörter (Schnitt {a}). Teil sie auf, dann liest sich der Text leichter.', rc_sent_l:'Die längsten Sätze',
+  rc_fill:'Füllwörter und Umgangssprache', rc_fill_ok:'Kaum Füllwörter gefunden.', rc_fill_w:'{n} Füllwörter gefunden. Streich sie oder ersetze sie durch genauere Wörter.',
+  rc_ich:'Ich-Form', rc_ich_ok:'Keine Ich-Form gefunden.', rc_ich_few:'Nur {n}-mal Ich-Form gefunden. Prüf, ob das an diesen Stellen gewollt ist.', rc_ich_w:'{n}-mal Ich-Form gefunden. Prüf, ob deine Fakultät das erlaubt.',
+  rv_ai_h:'Inhaltliches Feedback durch KI', rv_soon:'Bald verfügbar', rv_ai_p:'Hier bewertet künftig eine KI deine Arbeit inhaltlich und schlägt konkrete Verbesserungen vor.',
+  ai_1:'Roter Faden zwischen den Kapiteln', ai_2:'Wird die Forschungsfrage im Fazit beantwortet?', ai_3:'Argumentation und Belege', ai_4:'Wissenschaftlicher Schreibstil',
+  rv_last:'Letzte Prüfung: {f} am {d}'
+});
+Object.assign(STR.en, {
+  rv_h:'AI check of your thesis', rv_beta:'Beta', rv_p:'Upload your thesis. It is only read in your browser and never leaves your device.',
+  rv_drop:'Drag a file here or choose one', rv_types:'PDF, Word (.docx) or text (.txt)', rv_pick:'Choose file',
+  rv_busy:'Checking your thesis …', rv_s1:'Reading the text', rv_s2:'Detecting the structure', rv_s3:'Matching citations and references', rv_s4:'Checking the style',
+  rv_err:'The file could not be read. Try another file or save it as .docx.', rv_err_type:'This format is not supported. Please use PDF, .docx or .txt.', rv_err_empty:'Hardly any text was found in the file. Scanned PDFs unfortunately don’t work.',
+  rv_rep:'Check report', rv_file:'{f} · {n} words · checked on {d}', rv_sum:'{ok} fine · {w} notes', rv_again:'Check a new version',
+  rv_rules:'This version checks with fixed rules: length, structure, citations and style. A content review by AI is in preparation.',
+  rc_len:'Length', rc_len_ok:'{n} words in the text. That fits your goal of about {g} words.', rc_len_lo:'{n} words in the text. Your goal is about {g}. Around {d} are still missing.', rc_len_hi:'{n} words in the text. That is about {d} more than your goal of {g}. Check whether your regulations set a maximum.',
+  rc_len_note:'Counted without the reference list.',
+  rc_str:'Structure', rc_str_ok:'Found introduction, conclusion and reference list.', rc_str_miss:'Not found: {l}. Check that the headings are clearly named.', rc_str_h:'Detected headings',
+  rc_intro:'Introduction', rc_concl:'Conclusion', rc_refs:'Reference list',
+  rc_q:'Research question', rc_q_none:'You haven’t entered a research question in PaperScout yet, so it can’t be checked whether the introduction and conclusion pick it up.', rc_q_ok:'The key terms of your research question appear in the introduction and the conclusion.', rc_q_part:'These key terms of your question are missing in the {s}: {l}. Address the question there explicitly.', rc_q_nosec:'Introduction or conclusion were not detected, so it couldn’t be checked whether the question appears there.',
+  rc_cit:'Citations and references', rc_cit_ok:'{c} citations in the text, {r} entries in the list. Every checked citation has a matching entry.', rc_cit_miss:'{m} of {c} citations have no matching entry in the reference list.', rc_cit_unused:'{u} entries in the list don’t seem to be cited in the text.', rc_cit_unused1:'1 entry in the list doesn’t seem to be cited in the text.', rc_cit_none:'No citations in the format (Author, Year) or [1] were found in the text.', rc_cit_norefs:'No reference list found, so citations can’t be matched.', rc_cit_num:'{c} numbered citations, {r} entries in the list.', rc_cit_num_bad:'The text cites up to number {m}, but the list only has {r} entries.',
+  rc_miss_l:'Without entry', rc_unused_l:'Not cited',
+  rc_sent:'Sentence length', rc_sent_ok:'On average {a} words per sentence. Easy to read.', rc_sent_long:'{n} sentences have more than 35 words (average {a}). Split them up to make the text easier to read.', rc_sent_l:'The longest sentences',
+  rc_fill:'Filler words and colloquial language', rc_fill_ok:'Hardly any filler words found.', rc_fill_w:'{n} filler words found. Delete them or use more precise words.',
+  rc_ich:'First person', rc_ich_ok:'No first person found.', rc_ich_few:'First person found only {n} times. Check whether it is intended there.', rc_ich_w:'First person found {n} times. Check whether your faculty allows it.',
+  rv_ai_h:'Content feedback by AI', rv_soon:'Coming soon', rv_ai_p:'In future, an AI will review the content of your thesis here and suggest concrete improvements.',
+  ai_1:'Common thread between chapters', ai_2:'Is the research question answered in the conclusion?', ai_3:'Argument and evidence', ai_4:'Academic writing style',
+  rv_last:'Last check: {f} on {d}'
+});
+Object.assign(STR.es, {
+  rv_h:'Revisión con IA de tu trabajo', rv_beta:'Beta', rv_p:'Sube tu trabajo. Solo se lee en tu navegador y nunca sale de tu dispositivo.',
+  rv_drop:'Arrastra un archivo aquí o elige uno', rv_types:'PDF, Word (.docx) o texto (.txt)', rv_pick:'Elegir archivo',
+  rv_busy:'Revisando tu trabajo …', rv_s1:'Leyendo el texto', rv_s2:'Detectando la estructura', rv_s3:'Comparando citas y bibliografía', rv_s4:'Revisando el estilo',
+  rv_err:'No se pudo leer el archivo. Prueba con otro o guárdalo como .docx.', rv_err_type:'Este formato no es compatible. Usa PDF, .docx o .txt.', rv_err_empty:'Apenas se encontró texto en el archivo. Los PDF escaneados no funcionan.',
+  rv_rep:'Informe de revisión', rv_file:'{f} · {n} palabras · revisado el {d}', rv_sum:'{ok} correctos · {w} avisos', rv_again:'Revisar una nueva versión',
+  rv_rules:'Esta versión revisa con reglas fijas: extensión, estructura, citas y estilo. La valoración del contenido con IA está en preparación.',
+  rc_len:'Extensión', rc_len_ok:'{n} palabras en el texto. Encaja con tu objetivo de unas {g} palabras.', rc_len_lo:'{n} palabras en el texto. Tu objetivo son unas {g}. Faltan unas {d}.', rc_len_hi:'{n} palabras en el texto. Son unas {d} más que tu objetivo de {g}. Comprueba si tu normativa fija un máximo.',
+  rc_len_note:'Contadas sin la bibliografía.',
+  rc_str:'Estructura', rc_str_ok:'Introducción, conclusión y bibliografía encontradas.', rc_str_miss:'No encontrado: {l}. Comprueba que los títulos estén bien nombrados.', rc_str_h:'Títulos detectados',
+  rc_intro:'Introducción', rc_concl:'Conclusión', rc_refs:'Bibliografía',
+  rc_q:'Pregunta de investigación', rc_q_none:'Aún no has escrito tu pregunta en PaperScout, así que no se puede comprobar si la introducción y la conclusión la retoman.', rc_q_ok:'Los términos clave de tu pregunta aparecen en la introducción y en la conclusión.', rc_q_part:'Faltan estos términos clave de tu pregunta en la {s}: {l}. Retoma la pregunta ahí de forma explícita.', rc_q_nosec:'No se detectó la introducción o la conclusión, así que no se pudo comprobar si la pregunta aparece.',
+  rc_cit:'Citas y bibliografía', rc_cit_ok:'{c} citas en el texto, {r} entradas en la lista. Cada cita revisada tiene su entrada.', rc_cit_miss:'{m} de {c} citas no tienen entrada en la bibliografía.', rc_cit_unused:'{u} entradas de la lista no parecen citarse en el texto.', rc_cit_unused1:'1 entrada de la lista no parece citarse en el texto.', rc_cit_none:'No se encontraron citas con el formato (Autor, Año) o [1].', rc_cit_norefs:'No se encontró bibliografía, así que no se pueden comparar las citas.', rc_cit_num:'{c} citas numeradas, {r} entradas en la lista.', rc_cit_num_bad:'El texto cita hasta el número {m}, pero la lista solo tiene {r} entradas.',
+  rc_miss_l:'Sin entrada', rc_unused_l:'No citadas',
+  rc_sent:'Longitud de las frases', rc_sent_ok:'De media {a} palabras por frase. Se lee bien.', rc_sent_long:'{n} frases tienen más de 35 palabras (media {a}). Divídelas para que el texto se lea mejor.', rc_sent_l:'Las frases más largas',
+  rc_fill:'Muletillas y lenguaje coloquial', rc_fill_ok:'Apenas hay muletillas.', rc_fill_w:'{n} muletillas encontradas. Bórralas o usa palabras más precisas.',
+  rc_ich:'Primera persona', rc_ich_ok:'No se encontró primera persona.', rc_ich_few:'Primera persona solo {n} veces. Comprueba si es intencionado ahí.', rc_ich_w:'Primera persona encontrada {n} veces. Comprueba si tu facultad lo permite.',
+  rv_ai_h:'Comentarios de contenido con IA', rv_soon:'Próximamente', rv_ai_p:'Aquí una IA valorará en el futuro el contenido de tu trabajo y propondrá mejoras concretas.',
+  ai_1:'Hilo conductor entre capítulos', ai_2:'¿Se responde la pregunta en la conclusión?', ai_3:'Argumentación y pruebas', ai_4:'Estilo de escritura académico',
+  rv_last:'Última revisión: {f} el {d}'
+});
+{ const tk = TASKS.find(x=>x.id==='review'); if(tk) tk.tool = 'revCheck'; }
+
+let rvState = 'idle', rvRep = null, rvStep = 0, rvErr = '';
+const ICO_SPARK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+const ICO_FILE = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>';
+
+TOOLS.revCheck = ()=>{
+  const head = `<div class="rvhead"><span class="rvspark">${ICO_SPARK}</span><h2 style="margin:0">${t('rv_h')}</h2><span class="rvbeta">${t('rv_beta')}</span></div>`;
+  if(rvState==='busy') return head + `<div class="card rvbusy"><div class="rvspin" aria-hidden="true"></div><p style="margin:0 0 10px;font-weight:600">${t('rv_busy')}</p>
+    <ul class="rvsteps">${['rv_s1','rv_s2','rv_s3','rv_s4'].map((k,i)=>`<li class="${i<rvStep?'done':i===rvStep?'now':''}"><i>${i<rvStep?'✓':''}</i><span>${t(k)}</span></li>`).join('')}</ul></div>`;
+  if(rvState==='done' && rvRep) return head + rvReport(rvRep) + rvAiCard();
+  const last = thesis.rev ? `<p class="hint" style="margin:8px 0 0">${t('rv_last',{f:esc(thesis.rev.f), d:new Date(thesis.rev.d).toLocaleDateString(L)})}</p>` : '';
+  return head + `<p class="hint" style="margin:-2px 0 10px">${t('rv_p')}</p>
+    <label class="rvdrop" id="rvDrop" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');rvFile(event.dataTransfer.files[0])">
+      <span class="rvic">${ICO_FILE}</span><b>${t('rv_drop')}</b><span class="hint" style="margin:2px 0 10px">${t('rv_types')}</span>
+      <span class="sbtn pri">${t('rv_pick')}</span>
+      <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onchange="rvFile(this.files[0])" hidden></label>
+    ${rvErr ? `<p class="hint" style="color:var(--bad);margin:8px 0 0">${rvErr}</p>` : ''}${last}` + rvAiCard();
+};
+function rvAiCard(){
+  return `<div class="card rvai"><div class="rvaih"><span class="rvspark">${ICO_SPARK}</span><b>${t('rv_ai_h')}</b><span class="rvsoon">${t('rv_soon')}</span></div>
+    <p class="hint" style="margin:6px 0 10px">${t('rv_ai_p')}</p>
+    ${['ai_1','ai_2','ai_3','ai_4'].map(k=>`<div class="rvairow"><span>${t(k)}</span><i></i></div>`).join('')}</div>`;
+}
+function rvReport(r){
+  const ok = r.checks.filter(c=>c.s==='ok').length, w = r.checks.length - ok;
+  return `<div class="card rvrep">
+    <div class="rvrh"><div><p style="margin:0;font-weight:700;font-size:16px">${t('rv_rep')}</p><p class="hint" style="margin:2px 0 0">${t('rv_file',{f:esc(r.f), n:fmtN(r.words), d:new Date(r.d).toLocaleDateString(L)})}</p></div>
+      <span class="rvsum">${t('rv_sum',{ok, w})}</span></div>
+    ${r.checks.map(c=>`<details class="rvc ${c.s}" ${c.s!=='ok'?'open':''}><summary><span class="ci ${c.s==='ok'?'ok':c.s==='info'?'inf':'no'}">${c.s==='ok'?'✓':c.s==='info'?'i':'!'}</span><span class="rvct">${esc(t(c.t))}</span><span class="car">▾</span></summary>
+      <div class="rvcb">${c.msg.map(m=>`<p class="${m.c||''}">${rvRt(m)}</p>`).join('')}${c.list && c.list.items.length ? `<p class="rvll">${esc(t(c.list.l))}</p><ul>${c.list.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div></details>`).join('')}
+    <p class="hint" style="margin:10px 0 0">${t('rv_rules')}</p>
+    <div class="btnrow" style="margin:12px 0 0"><button class="sbtn pri" onclick="rvState='idle';rvRep=null;renderTask()">${t('rv_again')}</button></div></div>`;
+}
+
+/* --- Datei lesen: TXT direkt, DOCX selbst entpacken, PDF mit pdf.js (nur bei Bedarf geladen) --- */
+async function rvFile(file){
+  if(!file) return;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if(!['pdf','docx','txt'].includes(ext)){ rvErr = t('rv_err_type'); renderTask(); return; }
+  rvErr = ''; rvState = 'busy'; rvStep = 0; renderTask();
+  const step = n=>new Promise(r=>setTimeout(()=>{ rvStep = n; if(curTask==='review') renderTask(); r(); }, 450));
+  try{
+    const paras = ext==='txt' ? rvParasFromText(await file.text()) : ext==='docx' ? await rvDocx(await file.arrayBuffer()) : await rvPdf(await file.arrayBuffer());
+    if(paras.map(p=>p.t).join(' ').split(/\s+/).length < 80) throw new Error('empty');
+    await step(1); const doc = rvStructure(paras);
+    await step(2); await step(3);
+    rvRep = rvAnalyse(doc, file.name); await step(4);
+    thesis.rev = {f:file.name, d:rvRep.d, words:rvRep.words}; saveThesis();
+    rvState = 'done';
+  }catch(e){ rvState = 'idle'; rvErr = t(e && e.message==='empty' ? 'rv_err_empty' : 'rv_err'); }
+  if(curTask==='review') renderTask();
+}
+function rvParasFromText(s){ return rvLines(s.replace(/\r/g,'').split('\n')); }
+async function rvUnzip(buf, name){
+  const dv = new DataView(buf); let e = buf.byteLength - 22;
+  while(e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if(e < 0) throw new Error('zip');
+  const n = dv.getUint16(e+10, true); let p = dv.getUint32(e+16, true);
+  for(let i=0;i<n;i++){
+    const comp = dv.getUint16(p+10, true), size = dv.getUint32(p+20, true), fl = dv.getUint16(p+28, true), xl = dv.getUint16(p+30, true), cl = dv.getUint16(p+32, true), off = dv.getUint32(p+42, true);
+    const fname = new TextDecoder().decode(new Uint8Array(buf, p+46, fl));
+    if(fname === name){
+      const data = new Uint8Array(buf, off + 30 + dv.getUint16(off+26, true) + dv.getUint16(off+28, true), size);
+      if(comp === 0) return new TextDecoder().decode(data);
+      const out = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return new TextDecoder().decode(out);
+    }
+    p += 46 + fl + xl + cl;
+  }
+  throw new Error('nodoc');
+}
+async function rvDocx(buf){
+  const xml = new DOMParser().parseFromString(await rvUnzip(buf, 'word/document.xml'), 'application/xml');
+  return [...xml.getElementsByTagName('w:p')].map(p=>{
+    let txt = ''; p.querySelectorAll('*').forEach(n=>{ if(n.nodeName==='w:t') txt += n.textContent; else if(n.nodeName==='w:tab' || n.nodeName==='w:br') txt += ' '; });
+    const st = p.getElementsByTagName('w:pStyle')[0]?.getAttribute('w:val') || '';
+    const m = st.match(/(?:heading|berschrift|titre|t[ií]tulo|kop)\s*(\d)/i);
+    return {t:txt.replace(/\s+/g,' ').trim(), h:m ? +m[1] : 0};
+  }).filter(p=>p.t);
+}
+function rvLoadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve();
+  return new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = ()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(); }; s.onerror = rej; document.head.appendChild(s); });
+}
+async function rvPdf(buf){
+  await rvLoadPdfJs();
+  const pdf = await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise; let lines = [], cur = '';
+  for(let i=1;i<=pdf.numPages;i++){
+    const tc = await (await pdf.getPage(i)).getTextContent();
+    tc.items.forEach(it=>{ cur += it.str; if(it.hasEOL){ lines.push(cur); cur = ''; } });
+    if(cur){ lines.push(cur); cur = ''; } lines.push('');
+  }
+  return rvLines(lines);
+}
+// Zeilen zu Absätzen: Leerzeile, Überschrift oder kurze Zeile mit Satzende trennen
+function rvLines(lines){
+  const out = []; let buf2 = '';
+  const flush = ()=>{ const s = buf2.replace(/\s+/g,' ').trim(); if(s) out.push({t:s, h:0}); buf2 = ''; };
+  lines.forEach(l=>{ const s = l.trim();
+    if(!s){ flush(); return; }
+    if(/^\d{1,3}$/.test(s)) return; // Seitenzahl
+    if(rvHeadLike(s)){ flush(); out.push({t:s, h:0}); return; }
+    buf2 = buf2 ? (buf2.endsWith('-') ? buf2.slice(0,-1) + s : buf2 + ' ' + s) : s;
+    if(/[.!?:]$/.test(s) && s.length < 60) flush();
+  });
+  flush(); return out;
+}
+
+/* --- Aufbau erkennen --- */
+const RV_SEC = {
+  intro:/^(\d+(\.\d+)*\.?\s+)?(einleitung|einführung|introduction|introducción)\b/i,
+  concl:/^(\d+(\.\d+)*\.?\s+)?(fazit|schluss|schlussbetrachtung|zusammenfassung( und ausblick)?|diskussion und fazit|conclusions?|summary and outlook|conclusi[oó]n(es)?)\b/i,
+  refs:/^(literaturverzeichnis|literatur|quellenverzeichnis|quellen|references|reference list|bibliography|bibliograf[ií]a|referencias)\s*$/i,
+  stop:/^(anhang|appendix|anexos?|eidesstattliche|ehrenwörtliche|declaration|selbstständigkeitserklärung)/i
+};
+function rvHeadLike(s){ return s.length <= 90 && !/[.!?;:,]$/.test(s) && (/^\d+(\.\d+)*\.?\s+\p{Lu}/u.test(s) || RV_SEC.intro.test(s) || RV_SEC.concl.test(s) || RV_SEC.refs.test(s) || RV_SEC.stop.test(s)); }
+function rvStructure(paras){
+  paras.forEach(p=>{ if(!p.h && rvHeadLike(p.t) && p.t.split(' ').length <= 12) p.h = (p.t.match(/^\d+((\.\d+)*)/)?.[1].split('.').length) || 1; });
+  const hs = paras.map((p,i)=>({i, p})).filter(o=>o.p.h);
+  const find = re=>hs.find(o=>re.test(o.p.t));
+  const sec = (o)=>{ if(!o) return null; const nx = hs.find(x=>x.i > o.i && x.p.h <= o.p.h); return paras.slice(o.i+1, nx ? nx.i : paras.length).map(p=>p.t).join('\n'); };
+  const refH = find(RV_SEC.refs);
+  let refs = [];
+  if(refH){ const nx = hs.find(x=>x.i > refH.i && (RV_SEC.stop.test(x.p.t))); refs = paras.slice(refH.i+1, nx ? nx.i : paras.length).filter(p=>!p.h && p.t.length > 25).map(p=>p.t); }
+  const bodyEnd = refH ? refH.i : paras.length;
+  const body = paras.slice(0, bodyEnd).filter(p=>!p.h).map(p=>p.t).join('\n');
+  return {paras, heads:hs.map(o=>o.p.t), intro:sec(find(RV_SEC.intro)), concl:sec(find(RV_SEC.concl)), hasRefs:!!refH, refs, body};
+}
+
+/* --- Prüfungen --- */
+const RV_STOP = new Set('der die das und oder aber in im auf an zu mit von für bei aus nach über unter wie was welche welcher welches inwiefern inwieweit warum ein eine einer eines einem einen sich ist sind wird werden hat haben the and or of in on at to with for from by how what which why does do is are a an el la los las de del y o en con por para cómo qué cuál cuáles es son un una'.split(' '));
+function rvWords(s){ return (s.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []); }
+function rvLang(s){ const w = rvWords(s.slice(0, 20000).toLowerCase()), c = k=>w.filter(x=>k.includes(x)).length;
+  const de = c(['der','die','und','nicht','ist','mit']), en = c(['the','and','of','is','with','that']), es = c(['el','los','que','y','con','una']);
+  return de >= en && de >= es ? 'de' : en >= es ? 'en' : 'es'; }
+// Meldungen werden als Schlüssel gespeichert und erst beim Anzeigen übersetzt (Sprachwechsel)
+const RVT = (k, v, c)=>({k, v:v||{}, c});
+function rvRt(x){ if(x==null) return ''; if(typeof x==='number') return fmtN(x); if(Array.isArray(x)) return x.map(rvRt).join(', '); if(typeof x==='object') { const v = {}; for(const k in x.v) v[k] = rvRt(x.v[k]); return t(x.k, v); } return String(x); }
+function rvAnalyse(doc, fname){
+  const checks = [], body = doc.body, lang = rvLang(body), words = rvWords(body).length, goal = totalWords();
+  // 1 Umfang
+  const diff = words - goal, tol = goal * .1;
+  checks.push({t:'rc_len', s:Math.abs(diff) <= tol ? 'ok' : 'warn', msg:[RVT(Math.abs(diff) <= tol ? 'rc_len_ok' : diff < 0 ? 'rc_len_lo' : 'rc_len_hi', {n:words, g:goal, d:Math.round(Math.abs(diff)/50)*50}), RVT('rc_len_note',{},'muted')]});
+  // 2 Aufbau
+  const miss = [!doc.intro && RVT('rc_intro'), !doc.concl && RVT('rc_concl'), !doc.hasRefs && RVT('rc_refs')].filter(Boolean);
+  checks.push({t:'rc_str', s:miss.length ? 'warn' : 'ok', msg:[miss.length ? RVT('rc_str_miss',{l:miss}) : RVT('rc_str_ok')], list:{l:'rc_str_h', items:doc.heads.slice(0, 20)}});
+  // 3 Forschungsfrage in Einleitung und Fazit
+  if(!thesis.question) checks.push({t:'rc_q', s:'info', msg:[RVT('rc_q_none')]});
+  else if(!doc.intro || !doc.concl) checks.push({t:'rc_q', s:'info', msg:[RVT('rc_q_nosec')]});
+  else {
+    const keys = [...new Set(rvWords(thesis.question.toLowerCase()).filter(w=>w.length > 4 && !RV_STOP.has(w)))].slice(0, 8);
+    const has = (txt, k)=>txt.toLowerCase().includes(k.slice(0, Math.max(5, k.length - 2)));
+    const mi = keys.filter(k=>!has(doc.intro, k)), mc = keys.filter(k=>!has(doc.concl, k)), msg = [];
+    if(mi.length > keys.length/3) msg.push(RVT('rc_q_part',{s:RVT('rc_intro'), l:esc(mi.join(', '))}));
+    if(mc.length > keys.length/3) msg.push(RVT('rc_q_part',{s:RVT('rc_concl'), l:esc(mc.join(', '))}));
+    checks.push({t:'rc_q', s:msg.length ? 'warn' : 'ok', msg:msg.length ? msg : [RVT('rc_q_ok')]});
+  }
+  // 4 Zitate gegen Literaturverzeichnis
+  const num = [...body.matchAll(/\[(\d+(?:\s*[,–-]\s*\d+)*)\]/g)].flatMap(m=>m[1].split(/[,–-]/).map(x=>+x.trim()));
+  const ay = [];
+  for(const m of body.matchAll(/\(([^()]{2,200}?\b(?:1[89]\d{2}|20\d{2})[a-z]?[^()]{0,80})\)/g))
+    m[1].split(';').forEach(part=>{ const mm = part.match(/(?:vgl\.\s*|see\s*|cf\.\s*)?(\p{Lu}[\p{L}'’-]+(?:\s+(?:von|van|de|del|der)\s+\p{Lu}[\p{L}'’-]+)?)(?:\s+(?:et al\.|u\. ?a\.|y col\.)|\s*(?:&|und|and|y)\s*\p{Lu}[\p{L}'’-]+)?,?\s*\(?((?:1[89]|20)\d{2})/u); if(mm) ay.push({a:mm[1], y:mm[2]}); });
+  for(const m of body.matchAll(/(\p{Lu}[\p{L}'’-]{2,})(?:\s+(?:et al\.|u\. ?a\.)|\s+(?:und|and|&|y)\s+\p{Lu}[\p{L}'’-]+)?\s+\(((?:1[89]|20)\d{2})[a-z]?[,)]/gu)) ay.push({a:m[1], y:m[2]});
+  const uniq = [...new Map(ay.map(c=>[c.a.toLowerCase()+c.y, c])).values()];
+  if(!uniq.length && !num.length) checks.push({t:'rc_cit', s:'warn', msg:[RVT('rc_cit_none')]});
+  else if(!doc.hasRefs || !doc.refs.length) checks.push({t:'rc_cit', s:'warn', msg:[RVT('rc_cit_norefs')]});
+  else if(num.length > uniq.length){
+    const mx = Math.max(...num);
+    checks.push({t:'rc_cit', s:mx > doc.refs.length ? 'warn' : 'ok', msg:[RVT('rc_cit_num',{c:num.length, r:doc.refs.length}), ...(mx > doc.refs.length ? [RVT('rc_cit_num_bad',{m:mx, r:doc.refs.length})] : [])]});
+  } else {
+    const R = doc.refs.map(r=>r.toLowerCase());
+    const missing = uniq.filter(c=>!R.some(r=>r.includes(c.a.toLowerCase()) && r.includes(c.y)));
+    const unused = doc.refs.filter(r=>{ const a = (r.match(/^\p{Lu}[\p{L}'’-]+/u)||[''])[0].toLowerCase(), y = (r.match(/(?:1[89]|20)\d{2}/)||[''])[0];
+      return a && y && !uniq.some(c=>c.a.toLowerCase()===a && c.y===y); });
+    const msg = []; if(missing.length) msg.push(RVT('rc_cit_miss',{m:missing.length, c:uniq.length})); if(unused.length) msg.push(RVT(unused.length===1 ? 'rc_cit_unused1' : 'rc_cit_unused',{u:unused.length}));
+    checks.push({t:'rc_cit', s:msg.length ? 'warn' : 'ok', msg:msg.length ? msg : [RVT('rc_cit_ok',{c:uniq.length, r:doc.refs.length})],
+      list:missing.length ? {l:'rc_miss_l', items:missing.slice(0, 12).map(c=>c.a+' ('+c.y+')')} : unused.length ? {l:'rc_unused_l', items:unused.slice(0, 8).map(r=>r.length > 110 ? r.slice(0, 110)+' …' : r)} : null});
+  }
+  // 5 Satzlänge
+  const sents = body.replace(/\b(z|u|d|e|bzw|vgl|ca|bspw|ggf|usw|etc|et al|Abb|Tab|Nr|S|p|pp|e\.g|i\.e)\./gi, m=>m.replace(/\./g,'·')).split(/(?<=[.!?])\s+(?=[\p{Lu}„"(])/u).map(s=>s.trim()).filter(s=>rvWords(s).length >= 3);
+  const lens = sents.map(s=>rvWords(s).length), avg = lens.length ? Math.round(lens.reduce((a,b)=>a+b, 0) / lens.length) : 0;
+  const longS = sents.filter(s=>rvWords(s).length > 35);
+  checks.push({t:'rc_sent', s:longS.length > Math.max(3, sents.length * .05) ? 'warn' : 'ok', msg:[longS.length > Math.max(3, sents.length * .05) ? RVT('rc_sent_long',{n:longS.length, a:avg}) : RVT('rc_sent_ok',{a:avg})],
+    list:longS.length ? {l:'rc_sent_l', items:longS.sort((a,b)=>b.length-a.length).slice(0, 3).map(s=>{ s = s.replace(/·/g,'.'); return s.length > 220 ? s.slice(0, 220)+' …' : s; })} : null});
+  // 6 Füllwörter
+  const FILL = {de:['eigentlich','halt','quasi','irgendwie','total','ziemlich','natürlich','wirklich','sozusagen','gewissermaßen','echt','super','mega','einfach mal','im Grunde'],
+    en:['really','basically','actually','kind of','sort of','a lot of','pretty much','obviously','literally','stuff','totally','very much'],
+    es:['realmente','básicamente','obviamente','un montón','súper','totalmente','o sea','pues','la verdad']}[lang];
+  const low = ' ' + body.toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ') + ' ';
+  const fc = FILL.map(w=>({w, n:low.split(' '+w.toLowerCase()+' ').length - 1})).filter(o=>o.n).sort((a,b)=>b.n-a.n), fn = fc.reduce((a,o)=>a+o.n, 0);
+  checks.push({t:'rc_fill', s:fn > Math.max(5, words/2000) ? 'warn' : 'ok', msg:[fn > Math.max(5, words/2000) ? RVT('rc_fill_w',{n:fn}) : RVT('rc_fill_ok')], list:fc.length ? {l:'rc_fill', items:fc.slice(0, 8).map(o=>o.w+' · '+o.n+'×')} : null});
+  // 7 Ich-Form
+  const ichRe = {de:/\b(ich|mein|meine|meinen|meiner|meines|mir|mich)\b/gi, en:/\b(I|my|me|mine)\b/g, es:/\b(yo|mi|mis)\b/gi}[lang];
+  const ich = (body.match(ichRe) || []).length;
+  checks.push({t:'rc_ich', s:ich > 3 ? 'info' : 'ok', msg:[ich > 3 ? RVT('rc_ich_w',{n:ich}) : ich ? RVT('rc_ich_few',{n:ich}) : RVT('rc_ich_ok')]});
+  return {f:fname, d:Date.now(), words, checks};
+}
+
 /* ---------- Start ---------- */
 loadThesis();
 applyStatic();
