@@ -1390,6 +1390,52 @@ function dkToggle(i){ const k = dkK(i), d = defData(); if(k==null) return; if(k 
 function dkNote(i, v){ const k = dkK(i); if(k==null) return; defData().key[k] = v; saveThesis(); }
 function dkCopy(){ const d = defData(); copyText(allSaved().filter(({x})=>srcKey(x) in d.key).map(({x})=>'• ' + apaCitation(x) + (d.key[srcKey(x)] ? '\n  → ' + d.key[srcKey(x)] : '')).join('\n')); }
 
+/* ===================== Konfetti bei der Abgabe ===================== */
+Object.assign(STR.de, {cf_h:'Geschafft! Deine Arbeit ist abgegeben.', cf_p:'Jetzt kurz durchatmen. Du hast etwas Großes fertiggestellt.', cf_def:'Weiter zur Verteidigung', cf_ok:'Schließen'});
+Object.assign(STR.en, {cf_h:'You did it! Your thesis is submitted.', cf_p:'Take a breath. You have finished something big.', cf_def:'On to the defence', cf_ok:'Close'});
+Object.assign(STR.es, {cf_h:'¡Lo lograste! Tu trabajo está entregado.', cf_p:'Respira un momento. Has terminado algo grande.', cf_def:'Ir a la defensa', cf_ok:'Cerrar'});
+function confettiBurst(){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.className = 'cfcv'; document.body.appendChild(cv);
+  const W = innerWidth, H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cols = ['#24476b','#2f6b3a','#d9a441','#e2725b','#6fa8dc','#9b6fc4','#f2c94c'];
+  const P = [];
+  const shoot = (x, y, ang, n)=>{ for(let i=0;i<n;i++){ const a = ang + (Math.random()-.5)*1.1, v = 9 + Math.random()*9;
+    P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, w:6+Math.random()*6, h:8+Math.random()*8, r:Math.random()*6.3, vr:(Math.random()-.5)*.35, c:cols[i%cols.length], f:Math.random()*6.3, round:Math.random()<.25}); } };
+  shoot(0, H*.85, -Math.PI/3, 90); shoot(W, H*.85, -Math.PI*2/3, 90);
+  setTimeout(()=>shoot(W/2, H*.35, -Math.PI/2, 70), 250);
+  const t0 = performance.now();
+  setTimeout(()=>cv.remove(), 4600);
+  (function frame(now){
+    const el = now - t0; g.clearRect(0, 0, W, H);
+    P.forEach(p=>{ p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .15;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, Math.min(1, (4200 - el) / 800)); g.fillStyle = p.c;
+      if(p.round){ g.beginPath(); g.arc(0, 0, p.w/2, 0, 6.3); g.fill(); } else g.fillRect(-p.w/2, -p.h/2*Math.abs(Math.cos(p.f)), p.w, p.h*Math.abs(Math.cos(p.f)));
+      g.restore(); });
+    if(el < 4200) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+function celebrate(){
+  confettiBurst();
+  document.querySelector('.cfbox')?.remove();
+  const d = document.createElement('div'); d.className = 'cfbox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="cfcard"><div class="cfic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <p class="cfh">${t('cf_h')}</p><p class="cfp">${t('cf_p')}</p>
+    <div class="btnrow" style="margin:16px 0 0;justify-content:center">${hasDef() ? `<button class="btn primary" onclick="cfClose();goPhase(4)">${t('cf_def')}</button>` : ''}<button class="btn ${hasDef()?'ghost':'primary'}" onclick="cfClose()">${t('cf_ok')}</button></div></div>`;
+  d.addEventListener('click', e=>{ if(e.target===d) cfClose(); });
+  document.body.appendChild(d);
+  d.querySelector('button')?.focus();
+}
+function cfClose(){ document.querySelector('.cfbox')?.remove(); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') cfClose(); });
+// Auslöser: „Abgeben“ wird erledigt (Haken oder komplette Checkliste)
+const _toggleTaskCf = toggleTask;
+toggleTask = function(id, ev){ const was = !!thesis.done.submit; _toggleTaskCf(id, ev); if(!was && thesis.done.submit) celebrate(); };
+const _clSetCf = clSet;
+clSet = function(id, k, el){ const was = !!thesis.done.submit; _clSetCf(id, k, el); if(!was && thesis.done.submit) celebrate(); };
+
 /* ---------- Start ---------- */
 loadThesis();
 applyStatic();

@@ -565,6 +565,17 @@
   .dkstar{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px;min-width:28px}
   .dkrow.on .dkstar{color:var(--warn)}
   .dkrow .lc{font-size:14px;overflow-wrap:anywhere}
+  /* Konfetti bei der Abgabe */
+  .cfcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+  .cfbox{position:fixed;inset:0;z-index:55;background:rgba(17,24,39,.35);display:flex;align-items:center;justify-content:center;padding:16px;animation:cfin .25s ease-out}
+  .cfcard{background:var(--card);color:var(--ink);border-radius:18px;padding:26px 22px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:cfpop .35s cubic-bezier(.2,1.4,.4,1)}
+  .cfic{width:64px;height:64px;border-radius:50%;background:var(--good);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+  .cfh{font-size:20px;font-weight:700;margin:0 0 6px;line-height:1.25}
+  .cfp{font-size:15px;color:var(--muted);margin:0}
+  .cfcard .btn{width:auto;flex:1 1 140px;padding:11px 14px;font-size:15px;margin:0}
+  @keyframes cfin{from{opacity:0}}
+  @keyframes cfpop{from{transform:scale(.85);opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .cfbox,.cfcard{animation:none} }
 </style>
 </head>
 <body>
