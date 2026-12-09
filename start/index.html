@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperScout – Der Begleiter für deine Thesis</title>
+<meta name="description" content="Quellen finden und bewerten, Thesis planen, Verteidigung üben. In Entwicklung, jetzt auf die Warteliste.">
+<meta property="og:title" content="PaperScout – Der Begleiter für deine Thesis">
+<meta property="og:description" content="Quellen finden und bewerten, Thesis planen, Verteidigung üben. Jetzt auf die Warteliste.">
+<meta property="og:image" content="https://antonkemper.github.io/paperscout/landing/img/app-full.jpg">
+<meta name="robots" content="noindex">
+<script>
+  // Verteilt Besucher zufällig auf Variante A, B oder C (A/B/C-Test).
+  // Wer schon einmal da war, sieht wieder dieselbe Variante. Der Kanal (?ch=…) wird mitgegeben.
+  (function(){
+    var V = ['a','b','c'], v = null;
+    try{ v = localStorage.getItem('ps_lp_var'); }catch(e){}
+    if(V.indexOf(v) < 0){ v = V[Math.floor(Math.random() * V.length)]; try{ localStorage.setItem('ps_lp_var', v); }catch(e){} }
+    location.replace('../landing/' + v + '/' + location.search);
+  })();
+</script>
+</head>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding:40px 20px;text-align:center">
+  <p>Einen Moment …</p>
+  <noscript><p><a href="../landing/a/">Weiter zu PaperScout</a></p></noscript>
+</body>
+</html>

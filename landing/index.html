@@ -72,10 +72,10 @@
   </div>
 
   <h2>Einladungslink bauen</h2>
-  <p class="p">Jede Person nutzt einen eigenen Link pro Kanal. So seht ihr später in der Tabelle, wie viele Anmeldungen aus welchem Kanal kamen.</p>
+  <p class="p">Jede Person nutzt einen eigenen Link pro Kanal. So seht ihr später in der Tabelle, wie viele Anmeldungen aus welchem Kanal kamen. Für den A/B/C-Test immer „Alle drei“ wählen: Der Link führt über <code>/start/</code> und verteilt jede Person zufällig auf A, B oder C. Wer den Link zweimal öffnet, sieht wieder dieselbe Variante.</p>
   <div class="card">
     <div class="lb">
-      <label for="lv">Variante</label><select id="lv"><option value="a">A · Klar und vertraut</option><option value="b">B · Problem zuerst</option><option value="c">C · Produkt im Fokus</option></select>
+      <label for="lv">Variante</label><select id="lv"><option value="start">Alle drei · zufällig verteilt (A/B/C-Test)</option><option value="a">A · Klar und vertraut</option><option value="b">B · Problem zuerst</option><option value="c">C · Produkt im Fokus</option></select>
       <label for="lc">Kanal und Name</label><div><input id="lc" placeholder="z. B. linkedin-anton" maxlength="60"><div class="chips" style="margin-top:8px"><button type="button">linkedin</button><button type="button">whatsapp</button><button type="button">instagram</button><button type="button">verein</button><button type="button">direkt</button></div></div>
     </div>
     <div class="out"><input id="lo" readonly aria-label="Einladungslink"><button class="b" id="lcopy" type="button">Kopieren</button></div>
@@ -91,6 +91,7 @@
         <tr><td class="ok">✓</td><td>Ehrlich: „In Entwicklung“ steht auf der Seite, keine erfundenen Bewertungen oder Logos</td></tr>
         <tr><td class="ok">✓</td><td>Funktioniert am Handy</td></tr>
         <tr><td class="ok">✓</td><td>Ein Kanal pro Person, messbar über den Einladungslink</td></tr>
+        <tr><td class="ok">✓</td><td>A/B/C-Test: Besucher werden zufällig auf die drei Varianten verteilt, jede Anmeldung speichert die Variante</td></tr>
         <tr><td id="chkForm">…</td><td>Formular verbunden (siehe unten)</td></tr>
       </table></div>
     </section>
@@ -105,6 +106,18 @@
         <p class="res" style="color:var(--muted)">Keine Kommiliton:innen aus dem Kurs einladen. Alle Einladungen ins Einladungs-Log schreiben.</p>
       </div>
     </section>
+  </div>
+
+  <h2>A/B/C-Test auswerten</h2>
+  <div class="card">
+    <p style="margin:0 0 10px">In der verknüpften Google Tabelle eine Pivot-Tabelle anlegen: Zeilen = <b>VARIANTE</b>, Spalten = <b>PREIS</b>, Werte = Anzahl von <b>EMAIL</b>. Eine zweite mit Zeilen = <b>KANAL</b>.</p>
+    <table>
+      <tr><th></th><th>Variante</th><th>Anmeldungen</th><th>Preis passt / günstig</th><th>Zu teuer / nichts</th></tr>
+      <tr><td></td><td>A · Klar und vertraut</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td></td><td>B · Problem zuerst</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td></td><td>C · Produkt im Fokus</td><td>…</td><td>…</td><td>…</td></tr>
+    </table>
+    <p class="note">Ehrlich bleiben: Bei 40 Einladungen sieht jede Variante nur rund 13 Leute. Ein Unterschied von ein, zwei Anmeldungen ist Zufall. Wertet die Pass-Kriterien für PaperScout insgesamt aus und nutzt die Varianten als Hinweis, welche Headline besser ankommt, nicht als Beweis. In den drei Gesprächen könnt ihr fragen, was auf der Seite überzeugt hat.</p>
   </div>
 
   <h2 id="formular">Formular verbinden</h2>
@@ -142,7 +155,7 @@
   // Einladungslink
   const lv = document.getElementById('lv'), lc = document.getElementById('lc'), lo = document.getElementById('lo');
   const base = new URL('.', location.href);
-  function build(){ const ch = lc.value.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9äöüß_-]/g,''); lo.value = new URL(lv.value + '/' + (ch ? '?ch=' + encodeURIComponent(ch) : ''), base).toString(); }
+  function build(){ const ch = lc.value.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9äöüß_-]/g,''); lo.value = new URL((lv.value === 'start' ? '../start' : lv.value) + '/' + (ch ? '?ch=' + encodeURIComponent(ch) : ''), base).toString(); }
   lv.onchange = lc.oninput = build; build();
   document.querySelectorAll('.chips button').forEach(b=>b.onclick = ()=>{ lc.value = b.textContent + '-'; lc.focus(); build(); });
   document.getElementById('lcopy').onclick = async e=>{ try{ await navigator.clipboard.writeText(lo.value); e.target.textContent = 'Kopiert'; setTimeout(()=>e.target.textContent = 'Kopieren', 1500); }catch(_){ lo.select(); } };

@@ -64,7 +64,7 @@
       <button type="button" class="lpf-btn lpf-share">Link teilen</button>
     </div>`;
   }
-  function shareLink(){ const u = new URL(location.href); u.search = '?ch=empfehlung'; u.hash = ''; return u.toString(); }
+  function shareLink(){ return new URL('../../start/?ch=empfehlung', location.href).toString(); }
   function wireDone(box){
     box.querySelector('.lpf-share').addEventListener('click', async e=>{
       const url = shareLink(), b = e.currentTarget;
