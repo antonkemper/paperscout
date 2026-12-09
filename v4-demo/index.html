@@ -616,6 +616,7 @@
   @keyframes rvshim{50%{background-position:100% 0}}
   @media (prefers-reduced-motion: reduce){ .rvspin,.rvsteps li.now i,.rvairow i{animation:none} }
 </style>
+<link rel="stylesheet" href="../v4/theme.css">
 </head>
 <body>
 <div class="app">
@@ -624,6 +625,7 @@
       <button class="back" id="backBtn" onclick="goBack()" style="display:none">‹</button>
       <div class="mark" onclick="goHome()" style="cursor:pointer">P</div>
       <h1 id="topTitle">PaperScout</h1>
+      <a class="lp-back" href="../landing/c/" data-i18n="lp_link"></a>
       <div id="langSlotTop" class="lang-slot"></div>
       <button class="menu-btn" onclick="openSide()"><span class="dotlive" id="liveDot"></span> <span data-i18n="menu"></span></button>
     </div>
@@ -771,7 +773,7 @@
     <div id="archive"></div>
     <div style="height:10px"></div>
     <button class="btn ghost" style="padding:11px;font-size:14px" onclick="newProject()" data-i18n="new_project"></button>
-    <div class="side-foot" data-i18n="proto_note"></div>
+    <div class="side-foot"><span data-i18n="proto_note"></span><a class="side-lp" href="../landing/c/" data-i18n="lp_side"></a></div>
   </aside>
   <div id="scrim" onclick="closeSide()"></div>
 
@@ -1051,6 +1053,8 @@ Object.assign(STR.es, {
   res_tr_note:'Tu entrada también se tradujo al inglés para la búsqueda, porque la mayoría de los papers están en inglés (traducción: MyMemory).',
   t_terms_empty:'Introduce al menos un término'
 });
+STR.de.lp_link = 'Über PaperScout'; STR.en.lp_link = 'About PaperScout'; STR.es.lp_link = 'Sobre PaperScout';
+STR.de.lp_side = 'Website und Warteliste →'; STR.en.lp_side = 'Website and waitlist →'; STR.es.lp_side = 'Web y lista de espera →';
 STR.de.tr_from = ' · aus dem {lang} übersetzt'; STR.en.tr_from = ' · translated from {lang}'; STR.es.tr_from = ' · traducido del {lang}';
 
 Object.assign(STR.de, {
