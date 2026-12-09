@@ -16,6 +16,8 @@
 
   var EN = {
     _title: 'PaperScout – Save time, trust your sources',
+    nav4b: 'Try PaperScout', cta2b: 'Try it free now →', fin4b: 'Or try it for free right now →', ft2b: 'Try PaperScout',
+    q1b: '<summary>Can I use PaperScout already?</summary><p>Yes, you can use a first version for free: set up your thesis, get a plan, find and check sources. Everything stays saved in your browser. PaperScout is still in development; the official launch is in <span data-lp="launch"></span>.</p>',
     nav1: 'Features', nav2: 'Pricing', nav3: 'FAQ', nav4: 'Try the prototype',
     topcta: 'Waitlist',
     tag: 'In development', tag2: 'Launch',
