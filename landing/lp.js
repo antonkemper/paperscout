@@ -34,7 +34,7 @@
   // Texte aus der Konfiguration einsetzen
   const vals = {early:P.early, regular:P.regular, unit:P.unit, scope:P.scope, access:P.access, earlyFor:P.earlyFor, launch:LAUNCH};
   document.querySelectorAll('[data-lp]').forEach(el=>{ const v = vals[el.dataset.lp]; if(v != null) el.textContent = v; });
-  document.querySelectorAll('[data-lp-demo]').forEach(a=>{ a.href = C.demo || '../../v4-demo/'; });
+  document.querySelectorAll('[data-lp-demo]').forEach(a=>{ a.href = C.demo || '../../v5/app/'; });
   document.querySelectorAll('[data-lp-contact]').forEach(el=>{
     el.innerHTML = C.contact ? `<a href="mailto:${esc(C.contact)}">${esc(C.contact)}</a>` : (EN ? 'to follow' : 'folgt');
   });

@@ -38,5 +38,5 @@ window.PS_LP = {
   // Beispiel: { text: '…', who: 'Studentin, BWL, 5. Semester' }
   quotes: [],
 
-  demo: '../../v4-demo/'
+  demo: '../../v5/app/'   // „PaperScout testen“: die App mit eigenen Angaben (nicht die Demo)
 };
