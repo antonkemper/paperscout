@@ -10,6 +10,15 @@
 <meta property="og:image" content="https://antonkemper.github.io/paperscout/landing/img/app-full.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="../lp.css">
+<link rel="stylesheet" href="../motion.css">
+<script>
+  // Motion Design: früh einschalten, damit nichts aufblitzt (aus bei „Bewegung reduzieren“)
+  (function(){ var d = document.documentElement; try{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    d.classList.add('motion'); setTimeout(function(){ if(!window.PS_MOTION) d.classList.remove('motion'); }, 3000);
+    var s = JSON.parse(sessionStorage.getItem('ps_lang_swipe') || 'null'); if(s) d.classList.add(s.dir === 'l' ? 'lp-in-l' : 'lp-in-r');
+  }catch(e){} })();
+</script>
 <style>
   :root{
     --bg:#ffffff; --bg2:#f5f7fb; --card:#fff; --ink:#0f172a; --muted:#566074; --line:#e3e8f0;
@@ -246,22 +255,6 @@
 <script src="../i18n.js"></script>
 <script src="../config.js"></script>
 <script src="../lp.js"></script>
-<script>
-  // Funktions-Tabs: Bild wechseln, Pfeiltasten unterstützen
-  (function(){
-    const tabs = [...document.querySelectorAll('.tab')], img = document.getElementById('pnlImg');
-    function sel(t, focus){
-      tabs.forEach(x=>{ const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
-      img.src = t.dataset.img; img.alt = t.dataset.alt; if(focus) t.focus();
-    }
-    tabs.forEach((t, i)=>{
-      t.addEventListener('click', ()=>sel(t));
-      t.addEventListener('keydown', e=>{
-        if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); sel(tabs[(i+1) % tabs.length], true); }
-        if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); sel(tabs[(i-1+tabs.length) % tabs.length], true); }
-      });
-    });
-  })();
-</script>
+<script src="../motion.js"></script>
 </body>
 </html>

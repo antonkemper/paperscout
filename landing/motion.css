@@ -1,0 +1,76 @@
+/* PaperScout Landingpage – Motion Design (Variante C und v5).
+   Die Klasse .motion setzt ein kleines Skript im <head>, außer bei „Bewegung reduzieren“. */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- Einblenden beim Scrollen ---------- */
+.motion :is(.hero .tag,.hero h1,.hero .lead,.hero-cta,.hero-note,.val,.stage,.refs .wrap,.stat,.kicker,.sec h2,.sec .sub,.tab,.panel,.pcard,.faq details,.final > *):not(.rvon){opacity:0}
+.motion .rvon{animation:lpRise .8s var(--ease) var(--d,0s) backwards}
+.motion .stage.rvon{animation-name:lpRiseScale;animation-duration:1s}
+.rv-instant .rvon{animation:none!important}
+@keyframes lpRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes lpRiseScale{from{opacity:0;transform:translateY(36px) scale(.965)}to{opacity:1;transform:none}}
+
+/* ---------- Sprachwechsel: Seite wischt heraus und herein ---------- */
+.motion.lp-out-l :is(main,.top .nav,.top .wrap > .btn,.lp-foot){animation:lpOutL .32s cubic-bezier(.5,0,.75,0) forwards}
+.motion.lp-out-r :is(main,.top .nav,.top .wrap > .btn,.lp-foot){animation:lpOutR .32s cubic-bezier(.5,0,.75,0) forwards}
+.motion.lp-in-r :is(main,.top .nav,.top .wrap > .btn,.lp-foot){animation:lpInR .55s var(--ease) backwards}
+.motion.lp-in-l :is(main,.top .nav,.top .wrap > .btn,.lp-foot){animation:lpInL .55s var(--ease) backwards}
+@keyframes lpOutL{to{opacity:0;transform:translateX(-56px)}}
+@keyframes lpOutR{to{opacity:0;transform:translateX(56px)}}
+@keyframes lpInR{from{opacity:0;transform:translateX(56px)}}
+@keyframes lpInL{from{opacity:0;transform:translateX(-56px)}}
+
+/* ---------- Sprachumschalter: gleitender, ziehbarer Regler ---------- */
+.lang.has-thumb{position:relative;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lang.has-thumb.dragging{cursor:grabbing}
+.lang-thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:7px;background:var(--grad);box-shadow:0 4px 12px -6px rgba(36,71,107,.7);transition:transform .38s var(--ease),width .38s var(--ease)}
+.lang.has-thumb button{position:relative;z-index:1;transition:color .3s}
+.lang.has-thumb button[aria-pressed=true]{background:none;color:#fff}
+
+/* ---------- Funktionen: gleitende Markierung und Wisch-Karussell ---------- */
+.tablist.has-ind{position:relative}
+.has-ind .tab{position:relative;z-index:1}
+.has-ind .tab[aria-selected=true],.has-ind .tab[aria-selected=true]:hover{background:transparent;border-color:transparent;box-shadow:none}
+.tab-ind{position:absolute;left:0;right:0;top:0;height:0;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px -20px rgba(15,23,42,.35);transition:transform .5s var(--ease),height .5s var(--ease);pointer-events:none}
+.tab h3 i{transition:background .3s,color .3s}
+.panel.carousel{position:relative;transition:height .5s var(--ease);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.panel.carousel.dragging{cursor:grabbing}
+.ptrack{display:flex;align-items:flex-start;transition:transform .55s var(--ease);will-change:transform}
+.panel.dragging .ptrack{transition:none}
+.ptrack img{flex:0 0 100%;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.pdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(15,23,42,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pdots button{all:unset;cursor:pointer;width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.55);transition:width .4s var(--ease),background .4s}
+.pdots button.on{width:22px;background:#fff}
+.pdots span{font-size:11.5px;font-weight:700;color:#fff;padding:0 2px 0 6px;letter-spacing:.01em;white-space:nowrap}
+
+/* ---------- Kleine Bewegungen ---------- */
+.top{transition:box-shadow .3s}
+.top.scrolled{box-shadow:0 10px 30px -22px rgba(15,23,42,.5)}
+.motion h1 em{background-size:220% 100%;animation:lpShimmer 7s ease-in-out infinite alternate}
+@keyframes lpShimmer{from{background-position:0% 50%}to{background-position:100% 50%}}
+.motion .stage .phone{animation:lpFloat 6s ease-in-out infinite}
+@keyframes lpFloat{50%{transform:translateY(-12px)}}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-115%);transition:transform .8s var(--ease);pointer-events:none}
+.btn:hover::after{transform:translateX(115%)}
+.ghost{display:inline-block;transition:transform .25s var(--ease)}
+.ghost:hover{transform:translateX(4px)}
+.val,.pcard,.stat{transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.val:hover,.stat:hover{transform:translateY(-3px)}
+.pcard:hover{transform:translateY(-4px)}
+.motion .pcard .head s{text-decoration:none;position:relative}
+.motion .pcard .head s::after{content:"";position:absolute;left:-2px;right:-2px;top:54%;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease) .6s}
+.motion .pcard.rvon .head s::after{transform:scaleX(1)}
+@supports (interpolate-size: allow-keywords){
+  .faq{interpolate-size:allow-keywords}
+  .faq details::details-content{height:0;overflow:clip;transition:height .4s var(--ease),content-visibility .4s allow-discrete}
+  .faq details[open]::details-content{height:auto}
+}
+.faq details[open] p{animation:lpFade .45s var(--ease)}
+@keyframes lpFade{from{opacity:0;transform:translateY(-6px)}}
+
+@media (prefers-reduced-motion: reduce){
+  .tab-ind,.ptrack,.panel.carousel,.lang-thumb,.pdots button,.val,.pcard,.stat,.ghost{transition:none!important}
+  .btn::after{display:none}
+  .faq details[open] p{animation:none}
+}

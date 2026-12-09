@@ -12,6 +12,11 @@
   }
   if(!l) l = /^de\b/i.test(navigator.language || '') ? 'de' : 'en';
   window.PS_LANG = l;
+  // Kommt die Seite gerade von einem Sprachwechsel? Dann Stelle und Wisch-Richtung merken (motion.js)
+  try{
+    var sw = JSON.parse(sessionStorage.getItem('ps_lang_swipe') || 'null');
+    if(sw){ sessionStorage.removeItem('ps_lang_swipe'); if('scrollRestoration' in history) history.scrollRestoration = 'manual'; window.PS_LANG_SWIPE = sw; }
+  }catch(e){}
   document.documentElement.lang = l;
 
   var EN = {
@@ -73,14 +78,25 @@
     document.querySelectorAll('[data-img*="img/app-"]').forEach(function(b){ b.setAttribute('data-img', b.getAttribute('data-img').replace('img/app-', 'img/en/app-')); });
   }
 
+  if(window.PS_LANG_SWIPE) window.scrollTo(0, window.PS_LANG_SWIPE.y || 0);
+
+  // Seite in der neuen Sprache laden, an derselben Stelle
+  function go(code){
+    try{
+      localStorage.setItem('ps_lang', code);
+      sessionStorage.setItem('ps_lang_swipe', JSON.stringify({y: window.scrollY, dir: code === 'en' ? 'r' : 'l'}));
+    }catch(e){}
+    var u = new URL(location.href); u.searchParams.delete('lang');
+    location.replace(u.toString());
+  }
+  window.PS_goLang = go;
+
   document.querySelectorAll('[data-setlang]').forEach(function(b){
     var code = b.getAttribute('data-setlang');
     b.setAttribute('aria-pressed', code === l ? 'true' : 'false');
     b.addEventListener('click', function(){
       if(code === l) return;
-      try{ localStorage.setItem('ps_lang', code); }catch(e){}
-      var u = new URL(location.href); u.searchParams.delete('lang');
-      location.replace(u.toString());
+      if(window.PS_langSwitch) window.PS_langSwitch(code, go); else go(code);
     });
   });
 })();
