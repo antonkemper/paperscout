@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PaperScout Landingpage – Team-Seite</title>
+<link rel="stylesheet" href="lp.css">
+<style>
+  :root{ --bg:#f6f5f1; --card:#fff; --ink:#1d2330; --muted:#5d6470; --line:#e1ded6; --brand:#24476b; --brand-soft:#e7edf3; --good:#2f6b3a; --good-soft:#e6efe5; --warn:#8a5a00; --warn-soft:#fbefd5; }
+  body{background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+  h2{font-size:22px;letter-spacing:-.01em;margin:40px 0 6px}
+  .p{color:var(--muted);margin:0 0 18px;max-width:720px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .status{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .st b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:0 0 4px}
+  .st span{font-weight:700}
+  .ok{color:var(--good)} .no{color:#a33a2f}
+  .vars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .var{display:flex;flex-direction:column;padding:0;overflow:hidden}
+  .var img{border-bottom:1px solid var(--line);aspect-ratio:16/10;object-fit:cover;object-position:top}
+  .var .in{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .var h3{margin:0;font-size:18px}
+  .var p{margin:0;color:var(--muted);font-size:14.5px}
+  .var q{font-weight:600;font-size:14.5px}
+  .var .acts{display:flex;gap:10px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+  .b{display:inline-flex;align-items:center;font:inherit;font-weight:700;font-size:14px;border:0;border-radius:9px;padding:9px 14px;background:var(--brand);color:#fff;text-decoration:none;cursor:pointer}
+  .b.sec{background:var(--brand-soft);color:var(--brand)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  td:first-child{width:28px}
+  .lb{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;align-items:center}
+  .lb label{font-weight:600;font-size:14px}
+  .lb input,.lb select,.tst{font:inherit;font-size:15px;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);background:#fff;width:100%}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .out{display:flex;gap:8px;margin-top:14px}
+  .out input{flex:1;font:inherit;font-size:14px;padding:10px 12px;border-radius:9px;border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--ink)}
+  ol.steps{margin:0;padding-left:20px}
+  ol.steps li{margin:0 0 12px}
+  code{background:var(--brand-soft);padding:1px 6px;border-radius:5px;font-size:13.5px}
+  .res{margin:10px 0 0;font-size:14px}
+  .note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+  @media (max-width:860px){ .vars,.grid2,.status{grid-template-columns:1fr} .lb{grid-template-columns:1fr} }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>PaperScout Landingpage</h1>
+  <p class="p">Team-Seite für die Hausaufgabe „Test your value proposition“: drei Varianten, Einladungslinks pro Kanal und Anbindung des Anmeldeformulars. Diese Seite ist nicht für Testpersonen gedacht.</p>
+
+  <div class="card status" id="status"></div>
+
+  <h2>Drei Varianten</h2>
+  <p class="p">Alle Varianten enthalten dieselben Bausteine: Headline, Call to Action, Angebot mit Preis, Vorteile, echte Bilder aus der App und Datenquellen als Referenz. Sie unterscheiden sich in Ton, Aufbau und Headline. In jeder Anmeldung wird gespeichert, welche Variante die Person gesehen hat.</p>
+  <div class="vars">
+    <article class="card var"><img src="img/var-a.jpg" alt="Vorschau Variante A" loading="lazy"><div class="in">
+      <h3>A · Klar und vertraut</h3><q>Seriöse Quellen für deine Thesis. In Minuten statt Tagen.</q>
+      <p>Im Design der App. Formular steht direkt neben der Headline, wie im Beispielbild.</p>
+      <div class="acts"><a class="b" href="a/">Öffnen</a></div></div></article>
+    <article class="card var"><img src="img/var-b.jpg" alt="Vorschau Variante B" loading="lazy"><div class="in">
+      <h3>B · Problem zuerst</h3><q>Schluss mit Quellen-Chaos in deiner Thesis.</q>
+      <p>Kräftig und emotional. Vorher/Nachher, drei Schritte, Angebot als farbiges Band, am Handy feste Leiste unten.</p>
+      <div class="acts"><a class="b" href="b/">Öffnen</a></div></div></article>
+    <article class="card var"><img src="img/var-c.jpg" alt="Vorschau Variante C" loading="lazy"><div class="in">
+      <h3>C · Produkt im Fokus</h3><q>Dein Begleiter für die Thesis. Von der ersten Quelle bis zur Verteidigung.</q>
+      <p>Großes App-Bild, Funktionen zum Durchklicken, Preiskarte. Anmeldung öffnet sich als Dialog.</p>
+      <div class="acts"><a class="b" href="c/">Öffnen</a></div></div></article>
+  </div>
+
+  <h2>Einladungslink bauen</h2>
+  <p class="p">Jede Person nutzt einen eigenen Link pro Kanal. So seht ihr später in der Tabelle, wie viele Anmeldungen aus welchem Kanal kamen.</p>
+  <div class="card">
+    <div class="lb">
+      <label for="lv">Variante</label><select id="lv"><option value="a">A · Klar und vertraut</option><option value="b">B · Problem zuerst</option><option value="c">C · Produkt im Fokus</option></select>
+      <label for="lc">Kanal und Name</label><div><input id="lc" placeholder="z. B. linkedin-anton" maxlength="60"><div class="chips" style="margin-top:8px"><button type="button">linkedin</button><button type="button">whatsapp</button><button type="button">instagram</button><button type="button">verein</button><button type="button">direkt</button></div></div>
+    </div>
+    <div class="out"><input id="lo" readonly aria-label="Einladungslink"><button class="b" id="lcopy" type="button">Kopieren</button></div>
+  </div>
+
+  <div class="grid2" style="margin-top:40px">
+    <section>
+      <h2 style="margin-top:0">Hausaufgabe abgedeckt</h2>
+      <div class="card"><table>
+        <tr><td class="ok">✓</td><td>Seite ist live, mit Preis, einem Button und Anmeldeformular</td></tr>
+        <tr><td class="ok">✓</td><td>Formular fragt E-Mail, „Wofür würdest du es nutzen?“ und die Preisreaktion ab</td></tr>
+        <tr><td class="ok">✓</td><td>Headline = wichtigster Pain Reliever, drei Vorteile = Gain Creators</td></tr>
+        <tr><td class="ok">✓</td><td>Ehrlich: „In Entwicklung“ steht auf der Seite, keine erfundenen Bewertungen oder Logos</td></tr>
+        <tr><td class="ok">✓</td><td>Funktioniert am Handy</td></tr>
+        <tr><td class="ok">✓</td><td>Ein Kanal pro Person, messbar über den Einladungslink</td></tr>
+        <tr><td id="chkForm">…</td><td>Formular verbunden (siehe unten)</td></tr>
+      </table></div>
+    </section>
+    <section>
+      <h2 style="margin-top:0">Vorschlag Pass-Kriterien</h2>
+      <div class="card">
+        <p style="margin:0 0 10px">Vor dem Verschicken festlegen und nicht mehr ändern:</p>
+        <ul style="margin:0;padding-left:20px">
+          <li>≥ 4 von 10 eingeladenen Zielnutzern tragen sich ein</li>
+          <li>≥ 2 davon wählen „Passt, würde ich zahlen“ oder „Günstig“</li>
+        </ul>
+        <p class="res" style="color:var(--muted)">Keine Kommiliton:innen aus dem Kurs einladen. Alle Einladungen ins Einladungs-Log schreiben.</p>
+      </div>
+    </section>
+  </div>
+
+  <h2 id="formular">Formular verbinden</h2>
+  <p class="p">Die Anmeldungen landen in einem Google Formular. Solange es nicht verbunden ist, zeigen die Seiten oben einen gelben Hinweis, und Anmeldungen gehen verloren.</p>
+  <div class="card">
+    <ol class="steps">
+      <li>Neues Google Formular anlegen. Sechs Fragen, alle als <b>Kurzantwort</b> und <b>nicht</b> als Pflichtfeld: E-Mail, Nutzung, Preis, Zahlen, Kanal, Variante.</li>
+      <li>In den Einstellungen „E-Mail-Adressen erfassen“ und „Auf 1 Antwort beschränken“ <b>ausschalten</b>, sonst müssen sich Leute bei Google anmelden.</li>
+      <li>Oben rechts ⋮ → „Vorausgefüllten Link abrufen“. In die sechs Felder der Reihe nach <code>EMAIL</code>, <code>NUTZUNG</code>, <code>PREIS</code>, <code>ZAHLEN</code>, <code>KANAL</code>, <code>VARIANTE</code> schreiben → „Link abrufen“ → „Link kopieren“.</li>
+      <li>Link hier zum Prüfen einfügen: <input class="tst" id="tst" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…" style="margin-top:8px"><div class="res" id="tstr"></div></li>
+      <li>Den geprüften Link in <code>landing/config.js</code> bei <code>form.prefill</code> eintragen, dazu eine Kontakt-E-Mail bei <code>contact</code>. Danach verschwindet der gelbe Hinweis.</li>
+      <li>Unter „Antworten“ eine Google Tabelle verknüpfen. Dort zählt ihr Anmeldungen und Preisreaktionen pro Kanal und Variante.</li>
+    </ol>
+    <div class="note">Tipp: Wenn ihr selbst testet, merkt sich euer Browser die Anmeldung. Hier zurücksetzen: <button class="b sec" id="rst" type="button" style="margin-left:6px">Test-Anmeldung zurücksetzen</button></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+  const C = window.PS_LP || {};
+  function parse(u){
+    try{ const x = new URL(u), m = x.pathname.match(/\/forms\/d\/e\/([^/]+)\//), map = {};
+      x.searchParams.forEach((v,k)=>{ if(k.startsWith('entry.')) map[v.trim().toUpperCase()] = k; });
+      return m ? {id:m[1], map} : null; }catch(e){ return null; }
+  }
+  const KEYS = ['EMAIL','NUTZUNG','PREIS','ZAHLEN','KANAL','VARIANTE'];
+  const f = C.form && C.form.prefill ? parse(C.form.prefill) : null, fOk = !!(f && f.map.EMAIL);
+  const st = [
+    ['Anmeldeformular', fOk ? '<span class="ok">✓ verbunden</span>' : '<span class="no">✕ nicht verbunden</span>'],
+    ['Kontakt im Impressum', C.contact ? '<span class="ok">✓ eingetragen</span>' : '<span class="no">✕ fehlt</span>'],
+    ['Preis', (C.price?.early || '') + ' statt ' + (C.price?.regular || '')],
+    ['Start', C.launch || '']];
+  document.getElementById('status').innerHTML = st.map(([a,b])=>`<div class="st"><b>${a}</b><span>${b}</span></div>`).join('');
+  document.getElementById('chkForm').innerHTML = fOk ? '<span class="ok">✓</span>' : '<span class="no">✕</span>';
+
+  // Einladungslink
+  const lv = document.getElementById('lv'), lc = document.getElementById('lc'), lo = document.getElementById('lo');
+  const base = new URL('.', location.href);
+  function build(){ const ch = lc.value.trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9äöüß_-]/g,''); lo.value = new URL(lv.value + '/' + (ch ? '?ch=' + encodeURIComponent(ch) : ''), base).toString(); }
+  lv.onchange = lc.oninput = build; build();
+  document.querySelectorAll('.chips button').forEach(b=>b.onclick = ()=>{ lc.value = b.textContent + '-'; lc.focus(); build(); });
+  document.getElementById('lcopy').onclick = async e=>{ try{ await navigator.clipboard.writeText(lo.value); e.target.textContent = 'Kopiert'; setTimeout(()=>e.target.textContent = 'Kopieren', 1500); }catch(_){ lo.select(); } };
+
+  // Formular-Link prüfen
+  document.getElementById('tst').oninput = e=>{
+    const r = document.getElementById('tstr'), p = parse(e.target.value.trim());
+    if(!e.target.value.trim()){ r.innerHTML = ''; return; }
+    if(!p){ r.innerHTML = '<span class="no">Das ist kein vorausgefüllter Google-Formular-Link.</span>'; return; }
+    r.innerHTML = KEYS.map(k=>p.map[k] ? `<span class="ok">✓ ${k}</span>` : `<span class="no">✕ ${k} fehlt</span>`).join(' · ') + (KEYS.every(k=>p.map[k]) ? ' <b>– passt.</b>' : '');
+  };
+  document.getElementById('rst').onclick = e=>{ localStorage.removeItem('ps_lp_joined'); e.target.textContent = 'Zurückgesetzt'; };
+</script>
+</body>
+</html>

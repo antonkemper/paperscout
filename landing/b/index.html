@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de" data-variant="B">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperScout – Schluss mit Quellen-Chaos in deiner Thesis</title>
+<meta name="description" content="Zu viele Tabs, unklare Quellen, kein Plan? PaperScout findet und bewertet Quellen, plant deine Thesis bis zur Abgabe und bereitet dich auf die Verteidigung vor. Start Januar 2027.">
+<meta property="og:title" content="PaperScout – Schluss mit Quellen-Chaos in deiner Thesis">
+<meta property="og:description" content="Quellen finden und bewerten, Thesis planen, Verteidigung üben. Jetzt auf die Warteliste.">
+<meta property="og:image" content="https://antonkemper.github.io/paperscout/landing/img/app-full.jpg">
+<meta name="theme-color" content="#101c2e">
+<link rel="stylesheet" href="../lp.css">
+<style>
+  :root{
+    --night:#101c2e; --night-2:#18294a; --ink:#141a26; --muted:#5a6172; --line:#e4e1da; --paper:#fbfaf7; --card:#fff;
+    --coral:#ef5a3c; --coral-2:#f7894a; --coral-soft:#fde9e2; --green:#2f8a52;
+    --lp-ink:var(--ink); --lp-muted:var(--muted); --lp-line:var(--line); --lp-field:#fff; --lp-card:#fff;
+    --lp-accent:var(--coral); --lp-accent-soft:var(--coral-soft); --lp-ring:rgba(239,90,60,.2); --lp-cta:var(--coral); --lp-cta-ink:#fff; --lp-focus:#f7894a;
+    --lp-r-btn:999px;
+  }
+  body{background:var(--paper);color:var(--ink)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:999px;padding:14px 26px;background:linear-gradient(100deg,var(--coral),var(--coral-2));color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 10px 30px -10px rgba(239,90,60,.7);transition:transform .12s,filter .12s}
+  .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .btn small{font-weight:600;opacity:.9}
+
+  /* Kopf + Hero (dunkel) */
+  .dark{background:radial-gradient(1200px 600px at 85% -10%,#2a3f6b 0%,transparent 60%),var(--night);color:#fff}
+  .top{display:flex;align-items:center;gap:12px;height:68px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#fff;text-decoration:none}
+  .logo i{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--coral),var(--coral-2));font-style:normal;display:flex;align-items:center;justify-content:center}
+  .top .sp{flex:1}
+  .top a.link{color:#fff;opacity:.85;font-weight:600;font-size:15px;text-decoration:none}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:40px 0 72px}
+  .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#ffd9cc;background:rgba(239,90,60,.16);border:1px solid rgba(239,90,60,.35);padding:5px 12px;border-radius:999px;margin:0 0 18px}
+  .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral-2)}
+  h1{font-size:clamp(36px,5.6vw,62px);line-height:1.03;letter-spacing:-.03em;margin:0 0 18px;font-weight:850}
+  h1 span{background:linear-gradient(100deg,var(--coral),var(--coral-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pains{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+  .pains li{font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-decoration:line-through;text-decoration-color:var(--coral);text-decoration-thickness:2px;color:#d9deea}
+  .lead{font-size:19px;color:#c7cfdf;margin:0 0 28px;max-width:560px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+  .hero-cta p{margin:0;font-size:14px;color:#aab4c8}
+  .phone{justify-self:center;width:min(300px,80%);border-radius:38px;padding:10px;background:#0a1220;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.12);transform:rotate(3deg)}
+  .phone img{border-radius:29px;aspect-ratio:390/750;object-fit:cover;object-position:top}
+
+  /* Vorher / Nachher */
+  .sec{padding:72px 0}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin:0 0 10px}
+  h2{font-size:clamp(28px,3.8vw,42px);letter-spacing:-.025em;line-height:1.1;margin:0 0 14px}
+  .sub{color:var(--muted);font-size:17px;margin:0 0 36px;max-width:620px}
+  .vs{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+  .vs h3{margin:0;padding:18px 24px;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+  .vs .before h3{background:#f3f1ec;color:var(--muted)}
+  .vs .after h3{background:var(--coral-soft);color:#b83c22}
+  .vs ul{list-style:none;margin:0;padding:8px 24px 18px}
+  .vs li{padding:14px 0 14px 34px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+  .vs li:last-child{border-bottom:0}
+  .vs li::before{position:absolute;left:0;top:13px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+  .vs .before li{color:var(--muted)}
+  .vs .before li::before{content:"✕";background:#f0ede6;color:#9a9284}
+  .vs .after li::before{content:"✓";background:#e3f3e8;color:var(--green)}
+  .vs .after li b{display:block}
+  .vs .after li span{color:var(--muted);font-size:14.5px}
+  .vs .after{border-left:1px solid var(--line)}
+
+  /* Drei Schritte mit Bildern */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .step .pic{aspect-ratio:16/11;overflow:hidden;background:#f1efe9;border-bottom:1px solid var(--line)}
+  .step .pic img{width:100%;height:100%;object-fit:cover;object-position:top left}
+  .step .tx{padding:20px 22px 24px}
+  .step .n{font-size:13px;font-weight:800;color:var(--coral);letter-spacing:.06em}
+  .step h3{font-size:21px;margin:6px 0 8px;letter-spacing:-.01em}
+  .step p{margin:0;color:var(--muted);font-size:15.5px}
+  .usps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 0;padding:0;list-style:none}
+  .usps li{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+  .usps li::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--coral),var(--coral-2))}
+  .beta{font-size:11px;font-weight:800;color:#b83c22;background:var(--coral-soft);padding:2px 7px;border-radius:999px}
+
+  /* Angebot */
+  .offer-band{background:linear-gradient(115deg,var(--coral) 0%,var(--coral-2) 100%);padding:72px 0}
+  .offer-grid{display:grid;grid-template-columns:1fr 440px;gap:48px;align-items:center}
+  .offer-grid h2{color:#fff}
+  .offer-grid .sub{color:#fff3ee;opacity:.95}
+  .bigprice{display:flex;align-items:baseline;gap:14px;color:#fff;margin:0 0 6px}
+  .bigprice strong{font-size:72px;line-height:1;letter-spacing:-.03em}
+  .bigprice s{font-size:22px;opacity:.85}
+  .offer-grid .terms{color:#fff;font-weight:600;margin:0 0 6px}
+  .offer-grid .terms2{color:#fff3ee;margin:0}
+  .formcard{background:#fff;border-radius:22px;padding:26px 24px;box-shadow:0 30px 70px -30px rgba(80,20,0,.55)}
+  .formcard h3{margin:0 0 16px;font-size:20px}
+
+  /* Referenzen */
+  .refs{padding:48px 0;border-bottom:1px solid var(--line)}
+  .refs p{margin:0 0 18px;text-align:center;color:var(--muted);font-weight:600}
+  .ref-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .ref{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+  .ref i{width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .ref b{font-weight:800}
+  .ref span{color:var(--muted)}
+  .quotes .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+
+  .faq{max-width:760px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 10px}
+  summary{font-weight:700;font-size:16.5px;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  details p{margin:10px 0 0;color:var(--muted)}
+  .honest{display:flex;gap:16px;align-items:flex-start;background:#fff7e8;border:1px solid #f1dfb8;border-radius:16px;padding:18px 20px;margin:0 0 28px;color:#5b4300}
+  .honest b{display:block;margin:0 0 2px}
+  .honest a{font-weight:700;color:#5b4300}
+
+  /* Mobile: Leiste unten */
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(16,28,46,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;gap:12px;color:#fff;transform:translateY(110%);transition:transform .25s}
+  .mbar.on{transform:none}
+  .mbar p{margin:0;font-size:13px;line-height:1.3;flex:1}
+  .mbar b{font-size:16px}
+  .mbar .btn{padding:11px 18px;font-size:15px;box-shadow:none}
+
+  @media (max-width:900px){
+    .hero,.offer-grid{grid-template-columns:1fr}
+    .hero{padding:16px 0 56px;gap:36px}
+    .phone{transform:none;width:min(260px,72%)}
+    .vs{grid-template-columns:1fr}
+    .vs .after{border-left:0;border-top:1px solid var(--line)}
+    .steps,.usps{grid-template-columns:1fr}
+    .mbar{display:flex}
+    .top a.link{display:none}
+    .lp-foot{padding-bottom:110px}
+    .bigprice strong{font-size:56px}
+  }
+</style>
+</head>
+<body>
+<div class="dark"><div class="wrap">
+  <header class="top">
+    <a class="logo" href="#"><i>P</i>PaperScout</a>
+    <span class="sp"></span>
+    <a class="link" href="#angebot">Preis</a>
+  </header>
+
+  <!-- Headline + Call to Action -->
+  <section class="hero">
+    <div>
+      <span class="status">In Entwicklung · Start <span data-lp="launch">Januar 2027</span></span>
+      <h1>Schluss mit <span>Quellen-Chaos</span> in deiner Thesis.</h1>
+      <ul class="pains" aria-label="Was wegfällt"><li>40 offene Tabs</li><li>„Ist die Quelle seriös?“</li><li>„Was mache ich als Nächstes?“</li><li>Panik vor der Verteidigung</li></ul>
+      <p class="lead">PaperScout findet und bewertet Quellen für dich, plant deine Thesis bis zur Abgabe und bereitet dich auf die Verteidigung vor.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#anmelden" data-cta>Auf die Warteliste <small>· <span data-lp="early">19 €</span> statt <span data-lp="regular">29 €</span></small></a>
+        <p>Kostenlos eintragen, jetzt nichts zahlen.</p>
+      </div>
+    </div>
+    <div class="phone"><img src="../img/app-phone.jpg" width="780" height="1500" alt="PaperScout auf dem Handy: Übersicht einer Bachelorarbeit mit Countdown, Zeitleiste und nächster Aufgabe"></div>
+  </section>
+</div></div>
+
+<main>
+<!-- Vorteile: Vorher / Nachher -->
+<section class="sec"><div class="wrap">
+  <p class="kicker">Kennst du das?</p>
+  <h2>Die Thesis ist schwer genug.<br>Die Suche muss es nicht sein.</h2>
+  <p class="sub">Was dich heute Tage kostet, und was PaperScout daraus macht.</p>
+  <div class="vs">
+    <div class="before"><h3>Ohne PaperScout</h3><ul>
+      <li>Stundenlang in Google Scholar und Datenbanken suchen</li>
+      <li>Unsicher, ob ein Paper seriös ist oder aus einem fragwürdigen Verlag kommt</li>
+      <li>Fristen im Kopf, Plan auf fünf Zetteln</li>
+      <li>Vor der Verteidigung nicht wissen, was gefragt wird</li></ul></div>
+    <div class="after"><h3>Mit PaperScout</h3><ul>
+      <li><b>Thema eingeben, passende Paper bekommen</b><span>Suche in 250 Mio. wissenschaftlichen Werken. Dein Thema kannst du auf Deutsch eingeben.</span></li>
+      <li><b>Jedes Paper mit Score 1–10</b><span>Zurückgezogenes und Fragwürdiges wird aussortiert, mit Begründung.</span></li>
+      <li><b>Ein Plan, der mitdenkt</b><span>Phasen, Fristen und die nächste Aufgabe, passend zu deinem Abgabetermin.</span></li>
+      <li><b>Verteidigung geübt</b><span>Vortrags-Gliederung, Fragen-Trainer und Probelauf mit Timer.</span></li></ul></div>
+  </div>
+</div></section>
+
+<!-- Visuelle Inhalte -->
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <p class="kicker">So funktioniert es</p>
+  <h2>In drei Schritten zur Abgabe</h2>
+  <p class="sub">Echte Bilder aus dem Prototyp, mit einer Beispiel-Thesis.</p>
+  <div class="steps">
+    <article class="step"><div class="pic"><img src="../img/app-results.jpg" width="1200" height="853" loading="lazy" alt="Trefferliste mit Paper-Scores und Journal-Rankings"></div>
+      <div class="tx"><span class="n">SCHRITT 1</span><h3>Finden</h3><p>Beschreib dein Thema. PaperScout sucht, prüft und bewertet passende Paper.</p></div></article>
+    <article class="step"><div class="pic"><img src="../img/app-home.jpg" width="1200" height="750" loading="lazy" alt="Übersicht mit Zeitleiste und nächster Aufgabe"></div>
+      <div class="tx"><span class="n">SCHRITT 2</span><h3>Planen</h3><p>Du siehst, wie weit du bist und was als Nächstes kommt. Bis zum letzten Tag.</p></div></article>
+    <article class="step"><div class="pic"><img src="../img/app-defense.jpg" width="1200" height="797" loading="lazy" alt="Fragen-Trainer für die Verteidigung"></div>
+      <div class="tx"><span class="n">SCHRITT 3</span><h3>Verteidigen</h3><p>Übe mit Fragen, die zu deiner Methode passen, und mach einen Probelauf mit Timer.</p></div></article>
+  </div>
+  <ul class="usps" aria-label="Weitere Funktionen">
+    <li>Literaturverzeichnis prüfen</li><li>SJR, VHB, ABDC und JUFO</li><li>Abgabe-Check <span class="beta">Beta</span></li>
+    <li>Deutsch, Englisch, Spanisch</li><li>Läuft am Handy und Laptop</li><li>Deine Daten bleiben bei dir</li>
+  </ul>
+</div></section>
+
+<!-- Schnäppchen & Angebot -->
+<section class="offer-band" id="angebot"><div class="wrap offer-grid">
+  <div>
+    <h2>Frühbucher zahlen weniger.</h2>
+    <p class="sub">Trag dich jetzt ein. Zum Start bekommst du PaperScout zum Frühbucherpreis.</p>
+    <div class="bigprice"><strong data-lp="early">19 €</strong><s>statt <span data-lp="regular">29 €</span></s></div>
+    <p class="terms"><span data-lp="unit">einmalig</span> <span data-lp="scope">für deine ganze Thesis</span></p>
+    <p class="terms2" data-lp="access">Zugang bis zur Abgabe, höchstens 12 Monate. Kein Abo.</p>
+  </div>
+  <div class="formcard" id="anmelden"><h3>Platz auf der Warteliste sichern</h3><form class="lpform" data-lp-form></form></div>
+</div></section>
+
+<!-- Referenzen -->
+<section class="refs"><div class="wrap">
+  <p>Keine erfundenen Quellen. PaperScout nutzt offene Daten und etablierte Rankings:</p>
+  <div class="ref-row">
+    <div class="ref"><i>OA</i><b>OpenAlex</b><span>250 Mio. Werke</span></div>
+    <div class="ref"><i>SJR</i><b>SCImago</b><span>Quartile 2025</span></div>
+    <div class="ref"><i>VHB</i><b>JOURQUAL</b><span>2024</span></div>
+    <div class="ref"><i>AB</i><b>ABDC</b><span>Liste 2025</span></div>
+    <div class="ref"><i>JU</i><b>JUFO</b><span>Publication Forum</span></div>
+  </div>
+</div></section>
+<section class="sec quotes" data-lp-quotes-sec><div class="wrap"><h2>Das sagen Studierende</h2><div class="grid" data-lp-quotes></div></div></section>
+
+<section class="sec"><div class="wrap faq">
+  <div class="honest"><span aria-hidden="true">🛠️</span><div><b>Noch in Entwicklung.</b>PaperScout startet im <span data-lp="launch">Januar 2027</span>. Den Prototyp kannst du schon ausprobieren: <a data-lp-demo href="../../v4-demo/">Beispiel-Thesis öffnen</a>.</div></div>
+  <h2>Fragen</h2>
+  <details><summary>Schreibt PaperScout meine Arbeit?</summary><p>Nein. PaperScout hilft beim Finden und Bewerten von Quellen, beim Planen und bei der Vorbereitung auf die Verteidigung. Schreiben musst du selbst.</p></details>
+  <details><summary>Warum nicht einfach ChatGPT?</summary><p>Chatbots erfinden manchmal Quellen. PaperScout zeigt nur Paper, die es wirklich gibt, prüft, ob sie zurückgezogen wurden, und bewertet ihre Quellen nachvollziehbar.</p></details>
+  <details><summary>Was kostet es nach dem Start?</summary><p>Regulär <span data-lp="regular">29 €</span> <span data-lp="unit">einmalig</span>. Auf der Warteliste <span data-lp="early">19 €</span>. Kein Abo.</p></details>
+  <details><summary>Was passiert mit meinen Daten?</summary><p>Deine Thesis-Daten bleiben in deinem Browser. Für die Warteliste speichern wir nur deine Angaben aus dem Formular.</p></details>
+</div></section>
+</main>
+
+<footer class="lp-foot" id="datenschutz">
+  <div class="lp-links"><strong>PaperScout</strong><span>Ein Projekt von Studierenden · in Entwicklung</span><a data-lp-demo href="../../v4-demo/">Prototyp ansehen</a></div>
+  <h3>Datenschutz</h3>
+  <p>Wenn du dich einträgst, speichern wir deine E-Mail, deine Antworten, über welchen Link du gekommen bist und welche Version dieser Seite du gesehen hast. Die Daten liegen in einem Google Formular (Google Ireland Ltd.). Wir nutzen sie nur, um dich zum Start zu informieren und um auszuwerten, ob PaperScout gebraucht wird. Wir löschen sie spätestens sechs Monate nach dem Start, oder sofort, wenn du uns schreibst.</p>
+  <p>Diese Seite setzt keine Cookies und nutzt kein Tracking. Dein Browser merkt sich nur, ob du dich schon eingetragen hast. Die Seite liegt auf GitHub Pages (GitHub Inc.), dabei entstehen technisch nötige Server-Protokolle.</p>
+  <h3>Kontakt</h3>
+  <p>Team PaperScout · <span data-lp-contact>folgt</span></p>
+</footer>
+
+<div class="mbar" id="mbar" aria-hidden="true"><p><b data-lp="early">19 €</b> statt <span data-lp="regular">29 €</span><br>Frühbucherpreis</p><a class="btn" href="#anmelden" data-cta tabindex="-1">Eintragen</a></div>
+<script src="../config.js"></script>
+<script src="../lp.js"></script>
+<script>
+  // Leiste unten (nur Handy): sichtbar nach dem Hero, ausgeblendet am Formular
+  (function(){
+    const bar = document.getElementById('mbar'), hero = document.querySelector('.hero'), form = document.getElementById('angebot');
+    let pastHero = false, atForm = false;
+    const upd = ()=>bar.classList.toggle('on', pastHero && !atForm);
+    new IntersectionObserver(e=>{ pastHero = !e[0].isIntersecting; upd(); }).observe(hero);
+    new IntersectionObserver(e=>{ atForm = e[0].isIntersecting; upd(); }).observe(form);
+  })();
+</script>
+</body>
+</html>
