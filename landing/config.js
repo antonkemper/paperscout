@@ -6,11 +6,15 @@ window.PS_LP = {
     early: '6,99 €',               // Frühbucherpreis pro Monat (wird getestet)
     regular: '11,99 €',            // regulärer Preis pro Monat
     unit: 'pro Monat',
-    scope: 'für PaperScout Pro',
+    scope: 'für PaperScout',
     access: 'Frühbucherpreis für alle auf der Warteliste.',
+    // Englische Seite (Sprachumschalter)
+    en: { early: '€6.99', regular: '€11.99', unit: 'per month', scope: 'for PaperScout',
+          access: 'Early-bird price for everyone on the waitlist.', earlyFor: 'for everyone on the waitlist' },
     earlyFor: 'für alle auf der Warteliste'
   },
   launch: 'Januar 2027',           // geplanter Start
+  launchEn: 'January 2027',
 
   // Google Formular verbinden (Anleitung: /landing/ → „Formular verbinden“).
   // Hier den vorausgefüllten Link einfügen, in dem die Felder mit

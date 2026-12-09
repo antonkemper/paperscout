@@ -1,7 +1,9 @@
 /* PaperScout Landingpage – gemeinsame Logik für alle Varianten:
    Preise einsetzen, Anmeldeformular, Kanal-Tracking (?ch=…), Versand an Google Formulare. */
 (function(){
-  const C = window.PS_LP || {}, P = C.price || {};
+  const C = window.PS_LP || {}, EN = window.PS_LANG === 'en';
+  const P = Object.assign({}, C.price || {}, EN && C.price && C.price.en || {});
+  const LAUNCH = EN && C.launchEn || C.launch;
   const variant = document.documentElement.dataset.variant || '?';
   const qs = new URLSearchParams(location.search);
   const ch = (qs.get('ch') || qs.get('utm_source') || sessionStorage.getItem('ps_lp_ch') || 'direkt').slice(0, 60);
@@ -30,11 +32,11 @@
   }
 
   // Texte aus der Konfiguration einsetzen
-  const vals = {early:P.early, regular:P.regular, unit:P.unit, scope:P.scope, access:P.access, earlyFor:P.earlyFor, launch:C.launch};
+  const vals = {early:P.early, regular:P.regular, unit:P.unit, scope:P.scope, access:P.access, earlyFor:P.earlyFor, launch:LAUNCH};
   document.querySelectorAll('[data-lp]').forEach(el=>{ const v = vals[el.dataset.lp]; if(v != null) el.textContent = v; });
   document.querySelectorAll('[data-lp-demo]').forEach(a=>{ a.href = C.demo || '../../v4-demo/'; });
   document.querySelectorAll('[data-lp-contact]').forEach(el=>{
-    el.innerHTML = C.contact ? `<a href="mailto:${esc(C.contact)}">${esc(C.contact)}</a>` : 'folgt';
+    el.innerHTML = C.contact ? `<a href="mailto:${esc(C.contact)}">${esc(C.contact)}</a>` : (EN ? 'to follow' : 'folgt');
   });
 
   // Echte Zitate (nur wenn vorhanden)
@@ -87,9 +89,9 @@
   document.querySelectorAll('[data-lp-form]').forEach(form=>{
     form.noValidate = false;
     if(FURL){
-      form.innerHTML = `<p class="lpf-gf">Die Anmeldung läuft über ein kurzes Google Formular (rund 2 Minuten, auf Englisch). Kostenlos und unverbindlich.</p>
-        <a class="lpf-btn lpf-link" href="${esc(formLink())}" target="_blank" rel="noopener">Zur Anmeldung ↗</a>
-        <p class="lpf-note">Du zahlst jetzt nichts.</p>`;
+      form.innerHTML = `<p class="lpf-gf">${EN ? 'You sign up with a short Google Form (about 2 minutes). Free and with no obligation.' : 'Die Anmeldung läuft über ein kurzes Google Formular (rund 2 Minuten, auf Englisch). Kostenlos und unverbindlich.'}</p>
+        <a class="lpf-btn lpf-link" href="${esc(formLink())}" target="_blank" rel="noopener">${EN ? 'Sign up' : 'Zur Anmeldung'} ↗</a>
+        <p class="lpf-note">${EN ? 'You pay nothing now.' : 'Du zahlst jetzt nichts.'}</p>`;
       return;
     }
     if(localStorage.getItem('ps_lp_joined')){ showDone(form); return; }
