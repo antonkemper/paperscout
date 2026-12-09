@@ -425,15 +425,15 @@ function fill(s, vars){ for(const k in vars) s = s.split('{'+k+'}').join(vars[k]
 
 /* ---------- Plan berechnen ---------- */
 function atDate(f){ const a = dParse(thesis.start), b = dParse(thesis.due); return addDays(a, Math.round(f * daysBetween(a, b))); }
-function taskDue(tk){ return tk.at==null ? null : atDate(tk.at); }
+function taskDue(tk){ if(tk.dd!=null) return thesis.defDate ? addDays(dParse(thesis.defDate), -tk.dd) : null; return tk.at==null ? null : atDate(tk.at); }
 function useAlt(tk){ return tk.alt && thesis && thesis.method==='review'; }
 function taskT(tk){ return tx(useAlt(tk) ? tk.alt.t : tk.t); }
 function taskCl(tk){ return useAlt(tk) ? tk.alt.cl : tk.cl; }
 function isDone(tk){ return !!thesis.done[tk.id]; }
-function progress(){ const l = TASKS.filter(x=>!x.opt), d = l.filter(isDone).length; return {d, n:l.length, pct:pct(d, l.length)}; }
+function progress(){ const l = TASKS.filter(counts), d = l.filter(isDone).length; return {d, n:l.length, pct:pct(d, l.length)}; }
 function phaseTasks(i){ return TASKS.filter(x=>x.ph===i); }
-function phaseCount(i){ const l = phaseTasks(i).filter(x=>!x.opt); return {d:l.filter(isDone).length, n:l.length}; }
-function curPhase(){ const tk = TASKS.find(x=>!x.opt && !isDone(x)); return tk ? tk.ph : -1; }
+function phaseCount(i){ const l = phaseTasks(i).filter(counts); return {d:l.filter(isDone).length, n:l.length}; }
+function curPhase(){ const tk = TASKS.find(x=>counts(x) && !isDone(x)); return tk ? tk.ph : -1; }
 function phaseState(i){ const c = phaseCount(i); return c.d===c.n ? 'done' : i===curPhase() ? 'now' : ''; }
 function dueInfo(tk){
   const d = taskDue(tk);
@@ -502,7 +502,7 @@ function renderThesisNav(){
   const p = progress(), curPh = (a==='task' && curTask) ? TASKS.find(x=>x.id===curTask).ph : -1;
   el.innerHTML = `<div class="navitem ${a==='home'?'on':''}" onclick="goHome()"><span class="pn">${ICO_HOME}</span><span>${t('nv_home')}</span><span class="nr">${t('h_prog',{p:p.pct})}</span></div>
     <div class="navbar-p"><i style="width:${p.pct}%"></i></div>
-    ${PHASES.map((ph,i)=>{ const st = phaseState(i), c = phaseCount(i);
+    ${PHASES.map((ph,i)=>{ if(!phVis(i)) return ''; const st = phaseState(i), c = phaseCount(i);
       return `<div class="navitem ${curPh===i?'on':''}" onclick="goPhase(${i})"><span class="pn ${st}">${st==='done'?'✓':i+1}</span><div style="min-width:0"><div>${tx(ph.t)}</div><div class="nd">${t('ph_count',{d:c.d,n:c.n})}</div></div></div>`; }).join('')}
     <div class="navitem ${a==='lit'?'on':''}" onclick="openLit()"><span class="pn">${ICO_BOOK}</span><span>${t('nv_lit')}</span><span class="nr">${allSaved().length}</span></div>`;
 }
@@ -510,7 +510,7 @@ function renderThesisNav(){
 /* ---------- Einrichten / Plan bearbeiten ---------- */
 function sfInit(){
   const td = today0();
-  sf = thesis ? {type:thesis.type, field:thesis.field||'', topic:thesis.topic||'', start:thesis.start, due:thesis.due, stage:0, dueTouched:true, situation:thesis.situation||''}
+  sf = thesis ? {type:thesis.type, field:thesis.field||'', topic:thesis.topic||'', start:thesis.start, due:thesis.due, stage:0, dueTouched:true, situation:thesis.situation||'', def:hasDef()}
               : {type:'ba', field:'', topic:'', start:dIso(td), due:dIso(addDays(td, TYPES.ba.weeks*7)), stage:0, dueTouched:false, situation:''};
 }
 function renderSetup(){
@@ -530,7 +530,8 @@ function renderSetup(){
       </div>
       <p class="hint" style="margin:-6px 0 16px">${t('su_due_hint',{type:tx(ty.tl), w:ty.weeks})}</p>
       ${edit
-        ? `<label class="fld"><span>${t('st_sit_opt')}</span><textarea id="sitIn" class="sit" maxlength="600" placeholder="${esc(t('st_own_ph'))}" oninput="sf.situation=this.value">${esc(sf.situation)}</textarea></label>`
+        ? `<div class="fld"><span>${t('su_def')}</span><div class="seg"><button class="${sf.def?'on':''}" onclick="sf.def=true;renderSetup()">${t('su_def_y')}</button><button class="${sf.def?'':'on'}" onclick="sf.def=false;renderSetup()">${t('su_def_n')}</button></div></div>
+          <label class="fld"><span>${t('st_sit_opt')}</span><textarea id="sitIn" class="sit" maxlength="600" placeholder="${esc(t('st_own_ph'))}" oninput="sf.situation=this.value">${esc(sf.situation)}</textarea></label>`
         : `<div class="fld"><span>${t('su_stage')}</span><div class="seg">${STAGES.map((s,i)=>`<button class="${sf.stage===i?'on':''}" onclick="sf.stage=${i};renderSetup()">${tx(s.t)}</button>`).join('')}<button class="pen ${sf.stage==='own'?'on':''}" onclick="sf.stage='own';renderSetup();document.getElementById('sitIn')?.focus()" title="${esc(t('st_own'))}" aria-label="${esc(t('st_own'))}" aria-pressed="${sf.stage==='own'}">${ICO_PEN}</button></div>
           ${sf.stage==='own' ? `<label class="fld" style="margin:12px 0 0"><span>${t('st_own_l')}</span><textarea id="sitIn" class="sit" maxlength="600" placeholder="${esc(t('st_own_ph'))}" oninput="sf.situation=this.value">${esc(sf.situation)}</textarea></label><p class="hint" style="margin:6px 0 0">${t('st_own_hint')}</p>` : ''}</div>`}
       <button class="btn primary" onclick="sfSave()">${t(edit?'su_save':'su_go')}</button>
@@ -556,6 +557,7 @@ function sfSave(){
     (STAGES[sf.stage]?.done || []).forEach(id=>{ thesis.done[id] = true; });
   }
   if(!isNew || sf.stage==='own') thesis.situation = (sf.situation||'').trim();
+  if(!isNew && sf.def != null) thesis.defense = !!sf.def;
   thesis.type = sf.type; thesis.field = sf.field.trim(); thesis.start = sf.start; thesis.due = sf.due;
   const tp = sf.topic.replace(/\s+/g,' ').trim();
   thesis.topic = tp;
@@ -578,13 +580,13 @@ function renderHome(){
     : `<p class="cd">${td < a ? t('h_before',{d:dFmt(a,true), e:dFmt(b,true)}) : left===0 ? t('h_today') : t(left===1?'h_day1':'h_days',{n:left, d:dFmt(b,true)})}</p>`;
   const span = daysBetween(a, b) || 1, pos = daysBetween(a, td) / span;
   const marker = pos >= 0 && pos <= 1 ? `<div class="today ${pos<.08?'l':pos>.92?'r':''}" style="left:calc(${(pos*100).toFixed(2)}% - 1px)"><span>${t('h_todayl')}</span></div>` : '';
-  const timeline = `<div class="tlwrap"><div class="tl">${PHASES.map((ph,i)=>{ const st = phaseState(i);
-      return `<button class="sp ${st}${i===PHASES.length-1?' buf':''}" style="flex:${((ph.f[1]-ph.f[0])*100).toFixed(1)} 1 0" onclick="goPhase(${i})" title="${esc(tx(ph.t))}">${st==='done'?'✓ ':''}${esc(tx(ph.s))}</button>`; }).join('')}${marker}${regMarker(a, span)}</div>
+  const timeline = `<div class="tlwrap"><div class="tl">${PHASES.filter(ph=>ph.f).map((ph,i)=>{ const st = phaseState(i);
+      return `<button class="sp ${st}${i===3?' buf':''}" style="flex:${((ph.f[1]-ph.f[0])*100).toFixed(1)} 1 0" onclick="goPhase(${i})" title="${esc(tx(ph.t))}">${st==='done'?'✓ ':''}${esc(tx(ph.s))}</button>`; }).join('')}${marker}${regMarker(a, span)}</div>
     <div class="tldates"><button class="tldb" onclick="editDates('start')" title="${esc(t('ms_edit'))}">${t('su_start')} ${dFmt(a)}</button><button class="tldb" onclick="editDates('due')" title="${esc(t('ms_edit'))}">${t('su_due')} ${dFmt(b)}</button></div>
-    <div class="mslist"><button class="msi" onclick="openTask('register')"><i class="msd"></i>${thesis.regDate ? t('ms_reg',{d:dFmt(dParse(thesis.regDate))}) : t('ms_reg_open')}</button><button class="msi" onclick="goPhase(${PHASES.length-1})"><i class="msb"></i>${t('ms_buf',{d:dFmt(atDate(PHASES[PHASES.length-1].f[0]))})}</button></div></div>`;
+    <div class="mslist"><button class="msi" onclick="openTask('register')"><i class="msd"></i>${thesis.regDate ? t('ms_reg',{d:dFmt(dParse(thesis.regDate))}) : t('ms_reg_open')}</button><button class="msi" onclick="goPhase(3)"><i class="msb"></i>${t('ms_buf',{d:dFmt(atDate(PHASES[3].f[0]))})}</button>${hasDef() ? `<button class="msi" onclick="goPhase(4)"><i class="msf"></i>${thesis.defDate ? t('ms_def',{d:dFmt(dParse(thesis.defDate))}) : t('ms_def_open')}</button>` : ''}</div></div>`;
   const title = thesis.title || thesis.topic;
   const cp = curPhase();
-  const next = TASKS.filter(x=>!x.opt && !isDone(x)).slice(0, 3);
+  const next = TASKS.filter(x=>counts(x) && !isDone(x)).slice(0, 3);
   const nowBlock = (cp < 0 ? `<div class="card soft"><p style="margin:0;font-weight:600">${t('h_alldone')}</p></div>` : nextCard(next[0], cp))
     + homeSearch() + (cp >= 0 && next.length > 1 ? `<h2>${t('nx_after')}</h2><div class="card" style="padding:4px 8px">${next.slice(1).map(taskRow).join('')}</div>` : '');
   const saved = allSaved().length, ww = wordsWritten();
@@ -593,10 +595,11 @@ function renderHome(){
       <button class="tile" onclick="openTask('question')">${thesis.question ? `<div class="tv" style="color:var(--good-ink)">✓ ${t('tl_q_set')}</div>` : `<div class="tv miss">${t('tl_q_miss')}</div>`}<div class="tlb">${t('tl_q')}</div></button>
       <button class="tile" onclick="openTask('draft')"><div class="tv">${fmtN(ww)} <small>/ ${fmtN(totalWords())}</small></div><div class="tlb">${t('tl_w')}</div></button>
     </div>`;
-  const phases = PHASES.map((ph,i)=>{ const st = phaseState(i), c = phaseCount(i), from = atDate(ph.f[0]), to = atDate(ph.f[1]);
+  const phases = PHASES.map((ph,i)=>{ if(!phVis(i)) return ''; const st = phaseState(i), c = phaseCount(i);
+    const when = ph.f ? dFmt(atDate(ph.f[0])) + ' – ' + dFmt(atDate(ph.f[1])) : (thesis.defDate ? dFmt(dParse(thesis.defDate)) : t('df_ph_open'));
     return `<details class="ph" id="ph${i}" ${i===cp||i===keepPh?'open':''}><summary><span class="pn ${st}">${st==='done'?'✓':i+1}</span>
       <div style="min-width:0"><div class="ph-t">${tx(ph.t)}</div><div class="ph-d">${tx(ph.d)}</div></div>
-      <div class="ph-c">${t('ph_count',{d:c.d,n:c.n})}<br>${dFmt(from)} – ${dFmt(to)}</div><span class="car">▾</span></summary>
+      <div class="ph-c">${t('ph_count',{d:c.d,n:c.n})}<br>${when}</div><span class="car">▾</span></summary>
       <div class="ph-body">${i===0 ? phDatesBox() : ''}${phaseTasks(i).map(taskRow).join('')}</div></details>`; }).join('');
   document.getElementById('homeBox').innerHTML = `${demoBanner()}
     <div class="hero">
@@ -695,7 +698,7 @@ function setNote(id, v){ thesis.notes[id] = v; saveThesis(); }
 /* ---------- Aufgabe ---------- */
 function renderTask(){
   const tk = TASKS.find(x=>x.id===curTask); if(!tk || !thesis) return;
-  const i = TASKS.indexOf(tk), ph = PHASES[tk.ph], d = isDone(tk), di = dueInfo(tk), prev = TASKS[i-1], next = TASKS[i+1];
+  const vis = TASKS.filter(x=>x.ph!==4 || hasDef()), i = vis.indexOf(tk), ph = PHASES[tk.ph], d = isDone(tk), di = dueInfo(tk), prev = vis[i-1], next = vis[i+1];
   const tool = TOOLS[tk.tool] ? TOOLS[tk.tool](tk) : '';
   document.getElementById('taskBox').innerHTML = `
     <p class="kick">${t('tk_phase',{n:tk.ph+1, p:esc(tx(ph.t))})}</p>
@@ -1031,6 +1034,361 @@ function demoSeed(){
   }).catch(()=>{});
   show('home', false);
 }
+
+/* ===================== Phase 5: Verteidigung ===================== */
+Object.assign(STR.de, {
+  ms_def:'Verteidigung {d}', ms_def_open:'Verteidigung: Termin noch offen', df_ph_open:'Termin offen',
+  su_def:'Gibt es eine Verteidigung (Kolloquium)?', su_def_y:'Ja', su_def_n:'Nein',
+  df_set_h:'Termin und Ablauf', df_date:'Termin der Verteidigung', df_talk:'Vortrag', df_qa:'Fragerunde', df_min:'{n} Min.', df_mode:'Ort', df_site:'Vor Ort', df_online:'Online',
+  df_left:'Noch <b>{n} Tage</b> bis zur Verteidigung.', df_left0:'<b>Heute ist deine Verteidigung.</b> Viel Erfolg!', df_past:'Die Verteidigung war am {d}.',
+  df_none:'Bei mir gibt es keine Verteidigung', df_none_hint:'Die Phase wird dann ausgeblendet. Unter „Plan bearbeiten“ kannst du sie wieder einschalten.', t_def_off:'Phase Verteidigung ausgeblendet',
+  df_out_h:'Dein Vortrag in {n} Minuten', df_out_p:'Erstellt aus deiner Thesis. Trag zu jedem Abschnitt deine Kernbotschaft ein. Sie erscheint auch im Probelauf.', df_slides1:'1 Folie', df_slides:'{n} Folien', df_msg_ph:'Kernbotschaft in einem Satz', df_copy:'Gliederung kopieren', df_title_slide:'Plus eine Titelfolie mit Titel, Name und Betreuung.',
+  sec_intro:'Einstieg und Motivation', sec_q:'Forschungsfrage und Ziel', sec_theo:'Theorie und Forschungsstand', sec_meth:'Methode', sec_res:'Ergebnisse', sec_end:'Fazit, Grenzen und Ausblick',
+  sp_intro:'Warum ist das Thema wichtig? Ein Beispiel oder eine Zahl hilft beim Einstieg.', sp_q0:'Deine Forschungsfrage in einem Satz.', sp_theo:'Die 2–3 wichtigsten Konzepte und Studien, auf die du aufbaust.', sp_meth:'{m}: Vorgehen, Daten oder Stichprobe, Auswertung.', sp_meth0:'Wie bist du vorgegangen, und warum so?', sp_res:'Deine 2–3 Kernergebnisse, am besten als Grafik.', sp_end:'Antwort auf die Frage, ehrliche Grenzen, was als Nächstes kommt.',
+  dq_h:'Fragentraining', dq_stat:'{n} Fragen · {s} sicher · {u} unsicher · {o} offen', dq_card:'Karten üben', dq_mock:'Prüfung simulieren', dq_mock_s:'5 Fragen, je 1 Minute',
+  dq_of:'Frage {i} von {n}', dq_show:'Meine Stichpunkte', dq_notes_ph:'Stichpunkte für deine Antwort', dq_sure:'Sicher', dq_unsure:'Noch unsicher', dq_end:'Beenden', dq_next:'Nächste Frage', dq_timeup:'Zeit um. Weiter zur nächsten Frage.',
+  dq_round:'Runde geschafft: {n} Fragen geübt.', dq_mock_done:'Simulation fertig. Wie sicher warst du?', dq_back:'Zur Fragenliste', dq_add_ph:'Eigene Frage, z. B. aus dem Gespräch mit der Betreuung', dq_add:'Hinzufügen', dq_own:'Eigene Frage', dq_m_hint:'Wähle in der Aufgabe „Forschungsdesign wählen“ deine Methode. Dann kommen passende Methodenfragen dazu.',
+  dq_all:'Alle', dq_lbl_s:'sicher', dq_lbl_u:'unsicher', dq_lbl_o:'offen', dq_g5_0:'Warum hast du deine Methode gewählt und keine andere?', dq_this_m:'diese Methode',
+  rr_h:'Probelauf mit Uhr', rr_sec:'Abschnitt {i} von {n}', rr_start:'Start', rr_pause:'Pause', rr_go_on:'Weiter', rr_next:'Nächster Abschnitt', rr_finish:'Beenden und speichern', rr_reset:'Zurücksetzen', rr_total:'Gesamt {a} von {b}',
+  rr_hist:'Bisherige Probeläufe', rr_none:'Noch kein Probelauf gespeichert.', rr_long:'{t} zu lang', rr_short:'{t} kürzer', rr_ok:'in der Zeit', t_rr_saved:'Probelauf gespeichert', rr_tip:'Sprich laut, als säßen die Prüfenden vor dir. „Nächster Abschnitt“ springt weiter, die Uhr zeigt, ob du im Plan bist.',
+  dk_h:'Spickzettel: deine Kernquellen', dk_p:'Markiere bis zu 5 Quellen, die du im Gespräch nennen willst, und notiere in einer Zeile, warum sie wichtig sind.', dk_empty:'Du hast noch keine Quellen gemerkt. Merk dir in einer Recherche die wichtigsten Papers.', dk_note_ph:'Warum ist sie wichtig?', dk_copy:'Spickzettel kopieren', dk_max:'Höchstens 5 Kernquellen'
+});
+Object.assign(STR.en, {
+  ms_def:'Defence {d}', ms_def_open:'Defence: date still open', df_ph_open:'Date open',
+  su_def:'Is there an oral defence?', su_def_y:'Yes', su_def_n:'No',
+  df_set_h:'Date and format', df_date:'Date of the defence', df_talk:'Talk', df_qa:'Questions', df_min:'{n} min', df_mode:'Where', df_site:'On site', df_online:'Online',
+  df_left:'<b>{n} days</b> until your defence.', df_left0:'<b>Your defence is today.</b> Good luck!', df_past:'The defence was on {d}.',
+  df_none:'I don’t have a defence', df_none_hint:'The phase will then be hidden. You can turn it back on under “Edit plan”.', t_def_off:'Defence phase hidden',
+  df_out_h:'Your talk in {n} minutes', df_out_p:'Built from your thesis. Add your key message for each section. It also appears in the rehearsal.', df_slides1:'1 slide', df_slides:'{n} slides', df_msg_ph:'Key message in one sentence', df_copy:'Copy outline', df_title_slide:'Plus a title slide with title, name and supervisor.',
+  sec_intro:'Opening and motivation', sec_q:'Research question and aim', sec_theo:'Theory and state of research', sec_meth:'Method', sec_res:'Results', sec_end:'Conclusion, limitations and outlook',
+  sp_intro:'Why does the topic matter? An example or a number helps you start.', sp_q0:'Your research question in one sentence.', sp_theo:'The 2–3 key concepts and studies you build on.', sp_meth:'{m}: procedure, data or sample, analysis.', sp_meth0:'How did you proceed, and why?', sp_res:'Your 2–3 key results, ideally as a chart.', sp_end:'Answer to the question, honest limitations, what comes next.',
+  dq_h:'Question practice', dq_stat:'{n} questions · {s} confident · {u} unsure · {o} open', dq_card:'Practise with cards', dq_mock:'Simulate the exam', dq_mock_s:'5 questions, 1 minute each',
+  dq_of:'Question {i} of {n}', dq_show:'My notes', dq_notes_ph:'Bullet points for your answer', dq_sure:'Confident', dq_unsure:'Still unsure', dq_end:'Stop', dq_next:'Next question', dq_timeup:'Time’s up. Move on to the next question.',
+  dq_round:'Round done: {n} questions practised.', dq_mock_done:'Simulation done. How confident were you?', dq_back:'Back to the list', dq_add_ph:'Your own question, e.g. from a talk with your supervisor', dq_add:'Add', dq_own:'Own question', dq_m_hint:'Choose your method in the task “Choose a research design”. Matching method questions will then be added.',
+  dq_all:'All', dq_lbl_s:'confident', dq_lbl_u:'unsure', dq_lbl_o:'open', dq_g5_0:'Why did you choose your method and not another one?', dq_this_m:'this method',
+  rr_h:'Timed rehearsal', rr_sec:'Section {i} of {n}', rr_start:'Start', rr_pause:'Pause', rr_go_on:'Resume', rr_next:'Next section', rr_finish:'Finish and save', rr_reset:'Reset', rr_total:'Total {a} of {b}',
+  rr_hist:'Previous rehearsals', rr_none:'No rehearsal saved yet.', rr_long:'{t} too long', rr_short:'{t} shorter', rr_ok:'on time', t_rr_saved:'Rehearsal saved', rr_tip:'Speak out loud as if the examiners were in front of you. “Next section” moves on, the clock shows whether you are on track.',
+  dk_h:'Cheat sheet: your key sources', dk_p:'Mark up to 5 sources you want to mention in the defence and note in one line why they matter.', dk_empty:'You haven’t saved any sources yet. Save the most important papers in a search.', dk_note_ph:'Why does it matter?', dk_copy:'Copy cheat sheet', dk_max:'At most 5 key sources'
+});
+Object.assign(STR.es, {
+  ms_def:'Defensa {d}', ms_def_open:'Defensa: fecha aún abierta', df_ph_open:'Fecha abierta',
+  su_def:'¿Hay defensa oral?', su_def_y:'Sí', su_def_n:'No',
+  df_set_h:'Fecha y formato', df_date:'Fecha de la defensa', df_talk:'Presentación', df_qa:'Preguntas', df_min:'{n} min', df_mode:'Lugar', df_site:'Presencial', df_online:'En línea',
+  df_left:'Faltan <b>{n} días</b> para tu defensa.', df_left0:'<b>Hoy es tu defensa.</b> ¡Mucha suerte!', df_past:'La defensa fue el {d}.',
+  df_none:'No tengo defensa oral', df_none_hint:'La fase se ocultará. Puedes volver a activarla en «Editar plan».', t_def_off:'Fase de defensa oculta',
+  df_out_h:'Tu presentación en {n} minutos', df_out_p:'Creada a partir de tu tesis. Escribe tu mensaje clave en cada sección. También aparece en el ensayo.', df_slides1:'1 diapositiva', df_slides:'{n} diapositivas', df_msg_ph:'Mensaje clave en una frase', df_copy:'Copiar esquema', df_title_slide:'Más una portada con título, nombre y tutor/a.',
+  sec_intro:'Introducción y motivación', sec_q:'Pregunta de investigación y objetivo', sec_theo:'Teoría y estado de la cuestión', sec_meth:'Método', sec_res:'Resultados', sec_end:'Conclusión, limitaciones y perspectivas',
+  sp_intro:'¿Por qué importa el tema? Un ejemplo o un dato ayuda a empezar.', sp_q0:'Tu pregunta de investigación en una frase.', sp_theo:'Los 2–3 conceptos y estudios clave en los que te basas.', sp_meth:'{m}: procedimiento, datos o muestra, análisis.', sp_meth0:'¿Cómo procediste y por qué?', sp_res:'Tus 2–3 resultados clave, mejor en un gráfico.', sp_end:'Respuesta a la pregunta, limitaciones honestas, qué sigue.',
+  dq_h:'Práctica de preguntas', dq_stat:'{n} preguntas · {s} seguras · {u} inseguras · {o} abiertas', dq_card:'Practicar con tarjetas', dq_mock:'Simular el examen', dq_mock_s:'5 preguntas, 1 minuto cada una',
+  dq_of:'Pregunta {i} de {n}', dq_show:'Mis notas', dq_notes_ph:'Puntos clave de tu respuesta', dq_sure:'Segura', dq_unsure:'Aún insegura', dq_end:'Terminar', dq_next:'Siguiente pregunta', dq_timeup:'Se acabó el tiempo. Pasa a la siguiente pregunta.',
+  dq_round:'Ronda terminada: {n} preguntas practicadas.', dq_mock_done:'Simulación terminada. ¿Qué tan seguro/a estabas?', dq_back:'Volver a la lista', dq_add_ph:'Tu propia pregunta, p. ej. de una reunión con tu tutor/a', dq_add:'Añadir', dq_own:'Pregunta propia', dq_m_hint:'Elige tu método en la tarea «Elegir el diseño de investigación». Así se añaden preguntas sobre el método.',
+  dq_all:'Todas', dq_lbl_s:'segura', dq_lbl_u:'insegura', dq_lbl_o:'abierta', dq_g5_0:'¿Por qué elegiste tu método y no otro?', dq_this_m:'este método',
+  rr_h:'Ensayo cronometrado', rr_sec:'Sección {i} de {n}', rr_start:'Empezar', rr_pause:'Pausa', rr_go_on:'Seguir', rr_next:'Siguiente sección', rr_finish:'Terminar y guardar', rr_reset:'Reiniciar', rr_total:'Total {a} de {b}',
+  rr_hist:'Ensayos anteriores', rr_none:'Aún no hay ensayos guardados.', rr_long:'{t} de más', rr_short:'{t} más corto', rr_ok:'a tiempo', t_rr_saved:'Ensayo guardado', rr_tip:'Habla en voz alta como si el tribunal estuviera delante. «Siguiente sección» avanza y el reloj muestra si vas a tiempo.',
+  dk_h:'Chuleta: tus fuentes clave', dk_p:'Marca hasta 5 fuentes que quieras mencionar en la defensa y anota en una línea por qué importan.', dk_empty:'Aún no has guardado fuentes. Guarda los papers más importantes en una búsqueda.', dk_note_ph:'¿Por qué es importante?', dk_copy:'Copiar chuleta', dk_max:'Como máximo 5 fuentes clave'
+});
+
+PHASES.push({f:null, def:true, t:{de:'Verteidigung', en:'Defence', es:'Defensa'}, s:{de:'Verteidigung', en:'Defence', es:'Defensa'},
+  d:{de:'Vortrag, Fragen, Probelauf', en:'Talk, questions, rehearsal', es:'Presentación, preguntas, ensayo'}});
+
+// Die alte Einzel-Aufgabe „Verteidigung vorbereiten“ wird durch die eigene Phase ersetzt
+{ const i = TASKS.findIndex(x=>x.id==='defense'); if(i >= 0) TASKS.splice(i, 1); }
+TASKS.push(
+  {id:'def_fmt', ph:4, dd:21, tool:'defFmt',
+    t:{de:'Termin und Ablauf klären', en:'Clarify date and format', es:'Aclarar fecha y formato'},
+    why:{de:'Viele Studiengänge verlangen ein Kolloquium: Du stellst deine Arbeit kurz vor und beantwortest Fragen. Kläre früh, wann, wo und wie lange.', en:'Many programmes require an oral defence: you present your thesis briefly and answer questions. Clarify early when, where and how long.', es:'Muchas carreras exigen una defensa: presentas tu trabajo brevemente y respondes preguntas. Aclara pronto cuándo, dónde y cuánto dura.'},
+    tips:{de:['Frag im Prüfungsamt oder bei der Betreuung nach den Vorgaben.','Typisch sind 10–20 Minuten Vortrag und 15–30 Minuten Fragen.','Frag, wer außer deiner Betreuung prüft. Lies, wozu diese Person forscht.'],
+          en:['Ask the examination office or your supervisor about the rules.','Typical is a 10–20 minute talk and 15–30 minutes of questions.','Ask who examines besides your supervisor. Read what that person researches.'],
+          es:['Pregunta en la secretaría o a tu tutor/a por las normas.','Lo típico son 10–20 minutos de presentación y 15–30 de preguntas.','Pregunta quién más evalúa. Lee sobre qué investiga esa persona.']},
+    cl:{de:['Termin und Raum (oder Link) stehen fest','Prüfende sind bekannt','Vorgaben geklärt: Dauer, Folien, Handout','Technik geklärt: Laptop, Adapter, Bildschirm teilen'],
+        en:['Date and room (or link) are fixed','Examiners are known','Rules clarified: length, slides, handout','Tech clarified: laptop, adapter, screen sharing'],
+        es:['Fecha y sala (o enlace) confirmadas','Se conoce al tribunal','Normas aclaradas: duración, diapositivas, handout','Técnica aclarada: portátil, adaptador, compartir pantalla']}},
+  {id:'def_talk', ph:4, dd:14, tool:'defTalk',
+    t:{de:'Vortrag aufbauen', en:'Build your talk', es:'Preparar la presentación'},
+    why:{de:'Im Vortrag zeigst du in wenigen Minuten, was deine Arbeit herausgefunden hat. Weniger ist mehr: Frage, Vorgehen, Ergebnisse, Grenzen.', en:'In the talk you show in a few minutes what your thesis found out. Less is more: question, approach, results, limitations.', es:'En la presentación muestras en pocos minutos lo que descubrió tu trabajo. Menos es más: pregunta, método, resultados, limitaciones.'},
+    tips:{de:['Etwa eine Folie pro 1–2 Minuten.','Ergebnisse als Grafik, nicht als Textblock.','Die letzte Folie bleibt während der Fragen stehen. Zeig dort deine Kernaussagen.'],
+          en:['About one slide per 1–2 minutes.','Show results as charts, not blocks of text.','The last slide stays up during questions. Put your key points there.'],
+          es:['Más o menos una diapositiva cada 1–2 minutos.','Resultados en gráficos, no en bloques de texto.','La última diapositiva queda durante las preguntas. Pon ahí tus ideas clave.']},
+    cl:{de:['Kernbotschaft der Arbeit in einem Satz formuliert','Folien erstellt','Ergebnisse als Grafik dargestellt','Grenzen der Arbeit ehrlich benannt'],
+        en:['Stated the key message of the thesis in one sentence','Created the slides','Showed results as charts','Named the limitations honestly'],
+        es:['Mensaje clave del trabajo en una frase','Diapositivas creadas','Resultados en gráficos','Limitaciones nombradas con honestidad']}},
+  {id:'def_qs', ph:4, dd:7, tool:'defQs',
+    t:{de:'Fragen trainieren', en:'Practise questions', es:'Practicar preguntas'},
+    why:{de:'Die Fragerunde entscheidet oft über die Note. Die meisten Fragen sind vorhersehbar: zu Methode, Ergebnissen und Grenzen.', en:'The question round often decides the grade. Most questions are predictable: about method, results and limitations.', es:'La ronda de preguntas suele decidir la nota. La mayoría son previsibles: sobre método, resultados y limitaciones.'},
+    tips:{de:['Antworte kurz: erst die Antwort, dann die Begründung.','Wenn du etwas nicht weißt, sag das und erklär, wie du es herausfinden würdest.','Kritik ist keine Niederlage. Zeig, dass du die Grenzen kennst.'],
+          en:['Answer briefly: first the answer, then the reason.','If you don’t know something, say so and explain how you would find out.','Criticism is not a defeat. Show that you know the limitations.'],
+          es:['Responde breve: primero la respuesta, luego la razón.','Si no sabes algo, dilo y explica cómo lo averiguarías.','La crítica no es una derrota. Muestra que conoces las limitaciones.']},
+    cl:{de:['Fragen zur Methode geübt','Fragen zu Grenzen und Kritik geübt','Prüfung mindestens einmal simuliert'],
+        en:['Practised method questions','Practised questions on limitations and criticism','Simulated the exam at least once'],
+        es:['Preguntas sobre el método practicadas','Preguntas sobre limitaciones y críticas practicadas','Examen simulado al menos una vez']}},
+  {id:'def_run', ph:4, dd:3, tool:'defRun',
+    t:{de:'Probelauf mit Uhr', en:'Timed rehearsal', es:'Ensayo cronometrado'},
+    why:{de:'Wer den Vortrag ein paar Mal laut gehalten hat, ist ruhiger und bleibt in der Zeit. Überziehen wirkt unvorbereitet.', en:'If you have given the talk out loud a few times, you are calmer and stay on time. Running over looks unprepared.', es:'Quien ha dado la presentación en voz alta varias veces está más tranquilo y respeta el tiempo. Pasarse parece falta de preparación.'},
+    tips:{de:['Mindestens zwei Probeläufe, einer davon vor jemandem.','Plane etwa 10 % Reserve ein. Live sprichst du meist langsamer.','Übe den ersten Satz auswendig. Danach läuft es leichter.'],
+          en:['At least two rehearsals, one of them in front of someone.','Plan about 10% spare time. Live, you usually speak more slowly.','Learn your first sentence by heart. After that it flows more easily.'],
+          es:['Al menos dos ensayos, uno delante de alguien.','Deja un 10 % de margen. En directo sueles hablar más despacio.','Apréndete la primera frase de memoria. Después fluye mejor.']},
+    cl:{de:['Vortrag einmal komplett laut gehalten','Zeit eingehalten','Vor jemandem geübt und Feedback geholt'],
+        en:['Gave the whole talk out loud once','Stayed within the time','Practised in front of someone and got feedback'],
+        es:['Presentación completa en voz alta una vez','Tiempo respetado','Ensayado delante de alguien con comentarios']}},
+  {id:'def_day', ph:4, dd:1, tool:'defKey',
+    t:{de:'Tag davor', en:'The day before', es:'El día antes'},
+    why:{de:'Am Tag davor lernst du nichts Neues mehr. Jetzt geht es um Ruhe, Technik und einen kurzen Blick auf deine Kernquellen.', en:'The day before, you won’t learn anything new. Now it is about calm, tech and a quick look at your key sources.', es:'El día antes ya no aprendes nada nuevo. Ahora se trata de calma, técnica y un repaso rápido de tus fuentes clave.'},
+    tips:{de:['Geh die Folien einmal durch, nicht zehnmal.','Leg Kleidung, Unterlagen und Technik am Abend bereit.','Schlaf ist wichtiger als eine letzte Wiederholung.'],
+          en:['Go through the slides once, not ten times.','Lay out clothes, documents and tech the evening before.','Sleep matters more than one last review.'],
+          es:['Repasa las diapositivas una vez, no diez.','Prepara ropa, documentos y técnica la noche anterior.','Dormir importa más que un último repaso.']},
+    cl:{de:['Folien als PDF gesichert (Laptop und USB-Stick)','Eigene Arbeit mit Markierungen dabei','Wasser, Uhr und Notizen eingepackt','Anfahrt oder Link geprüft'],
+        en:['Saved slides as PDF (laptop and USB stick)','Own thesis with highlights packed','Packed water, watch and notes','Checked the route or link'],
+        es:['Diapositivas guardadas en PDF (portátil y USB)','Tu trabajo con marcas a mano','Agua, reloj y notas preparados','Ruta o enlace comprobados']}}
+);
+
+// Fragenbank: allgemein und je Methode. {m} = Name der Methode
+const DQ_BANK = {
+  g:[
+    ['g1','Fass deine Arbeit in zwei Sätzen zusammen.','Summarise your thesis in two sentences.','Resume tu trabajo en dos frases.'],
+    ['g2','Warum hast du dieses Thema gewählt, und warum ist es relevant?','Why did you choose this topic, and why does it matter?','¿Por qué elegiste este tema y por qué es relevante?'],
+    ['g3','Wie lautet deine Forschungsfrage, und wie hast du sie beantwortet?','What is your research question, and how did you answer it?','¿Cuál es tu pregunta de investigación y cómo la respondiste?'],
+    ['g4','Was ist dein wichtigstes Ergebnis?','What is your most important result?','¿Cuál es tu resultado más importante?'],
+    ['g5','Deine Methode ist {m}. Warum diese und keine andere?','Your method is {m}. Why this one and not another?','Tu método es {m}. ¿Por qué este y no otro?'],
+    ['g6','Wo liegen die Grenzen deiner Arbeit?','What are the limitations of your thesis?','¿Cuáles son las limitaciones de tu trabajo?'],
+    ['g7','Was würdest du heute anders machen?','What would you do differently today?','¿Qué harías diferente hoy?'],
+    ['g8','Wie passen deine Ergebnisse zu bisherigen Studien?','How do your results fit with previous studies?','¿Cómo encajan tus resultados con estudios anteriores?'],
+    ['g9','Welche Quelle war für dich am wichtigsten, und warum?','Which source was most important to you, and why?','¿Qué fuente fue la más importante para ti y por qué?'],
+    ['g10','Was folgt aus deinen Ergebnissen für die Praxis?','What do your results mean for practice?','¿Qué implican tus resultados para la práctica?'],
+    ['g11','Welche Fragen bleiben offen für künftige Forschung?','Which questions remain open for future research?','¿Qué preguntas quedan abiertas para futuras investigaciones?'],
+    ['g12','Erkläre den zentralen Begriff deiner Arbeit in einfachen Worten.','Explain the central concept of your thesis in simple words.','Explica el concepto central de tu trabajo con palabras sencillas.']
+  ],
+  survey:[
+    ['sv1','Wie hast du deine Stichprobe gewonnen, und wie repräsentativ ist sie?','How did you recruit your sample, and how representative is it?','¿Cómo obtuviste tu muestra y qué tan representativa es?'],
+    ['sv2','Wie hast du die Qualität deiner Skalen geprüft, z. B. die Reliabilität?','How did you check the quality of your scales, e.g. reliability?','¿Cómo comprobaste la calidad de tus escalas, p. ej. la fiabilidad?'],
+    ['sv3','Warum hast du dieses statistische Verfahren gewählt?','Why did you choose this statistical method?','¿Por qué elegiste este procedimiento estadístico?'],
+    ['sv4','Kannst du von Ursache und Wirkung sprechen oder nur von einem Zusammenhang?','Can you speak of cause and effect or only of a correlation?','¿Puedes hablar de causa y efecto o solo de correlación?']
+  ],
+  qual:[
+    ['ql1','Warum hast du genau so viele Interviews geführt?','Why did you conduct exactly this number of interviews?','¿Por qué hiciste exactamente ese número de entrevistas?'],
+    ['ql2','Wie hast du die Interviews ausgewertet?','How did you analyse the interviews?','¿Cómo analizaste las entrevistas?'],
+    ['ql3','Welche Gütekriterien hast du beachtet?','Which quality criteria did you follow?','¿Qué criterios de calidad tuviste en cuenta?'],
+    ['ql4','Wie bist du mit deiner eigenen Sichtweise und möglichen Verzerrungen umgegangen?','How did you deal with your own perspective and possible bias?','¿Cómo manejaste tu propia perspectiva y posibles sesgos?']
+  ],
+  exp:[
+    ['ex1','Wie hast du die Teilnehmenden den Gruppen zugeteilt?','How did you assign participants to groups?','¿Cómo asignaste a los participantes a los grupos?'],
+    ['ex2','Welche Störvariablen könnten dein Ergebnis beeinflusst haben?','Which confounding variables could have affected your result?','¿Qué variables de confusión podrían haber influido en tu resultado?'],
+    ['ex3','Wie realistisch ist dein Versuchsaufbau? Lassen sich die Ergebnisse übertragen?','How realistic is your setup? Can the results be generalised?','¿Qué tan realista es tu diseño? ¿Se pueden generalizar los resultados?']
+  ],
+  case:[
+    ['cs1','Warum hast du genau diesen Fall gewählt?','Why did you choose exactly this case?','¿Por qué elegiste exactamente este caso?'],
+    ['cs2','Inwiefern lassen sich deine Ergebnisse auf andere Fälle übertragen?','To what extent can your results be transferred to other cases?','¿En qué medida se pueden trasladar tus resultados a otros casos?'],
+    ['cs3','Welche Datenquellen hast du kombiniert, und warum?','Which data sources did you combine, and why?','¿Qué fuentes de datos combinaste y por qué?']
+  ],
+  data:[
+    ['dt1','Woher stammen deine Daten, und wie zuverlässig sind sie?','Where does your data come from, and how reliable is it?','¿De dónde provienen tus datos y qué tan fiables son?'],
+    ['dt2','Wie bist du mit fehlenden oder auffälligen Werten umgegangen?','How did you handle missing or unusual values?','¿Cómo trataste los valores faltantes o atípicos?'],
+    ['dt3','Warum hast du dieses Modell gewählt?','Why did you choose this model?','¿Por qué elegiste este modelo?']
+  ],
+  review:[
+    ['rv1','Wie sah deine Suchstrategie aus?','What was your search strategy?','¿Cuál fue tu estrategia de búsqueda?'],
+    ['rv2','Nach welchen Kriterien hast du Studien ein- und ausgeschlossen?','Which criteria did you use to include and exclude studies?','¿Con qué criterios incluiste y excluiste estudios?'],
+    ['rv3','Wie hast du die Qualität der Studien bewertet?','How did you assess the quality of the studies?','¿Cómo evaluaste la calidad de los estudios?']
+  ]
+};
+
+function hasDef(){ return !!thesis && (thesis.defense===true || (thesis.defense==null && thesis.type!=='ha')); }
+function phVis(i){ return !PHASES[i].def || hasDef(); }
+function counts(x){ return !x.opt && (x.ph!==4 || hasDef()); }
+function defData(){
+  const d = thesis.def = thesis.def || {};
+  d.talk = d.talk || 15; d.qa = d.qa || 15; d.mode = d.mode || 'site';
+  d.msg = d.msg || {}; d.qs = d.qs || {}; d.own = d.own || []; d.runs = d.runs || []; d.key = d.key || {};
+  return d;
+}
+function methodName(){ const m = METHODS.find(x=>x.id===thesis.method); return m ? tx(m.t) : ''; }
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
+function copyText(txt){ try{ navigator.clipboard && navigator.clipboard.writeText(txt); }catch(e){} toast(t('t_copied')); }
+
+/* --- Termin und Ablauf --- */
+TOOLS.defFmt = ()=>{
+  const d = defData(), td = today0();
+  let left = '';
+  if(thesis.defDate){ const n = daysBetween(td, dParse(thesis.defDate)); left = n > 0 ? t('df_left',{n}) : n === 0 ? t('df_left0') : t('df_past',{d:dFmt(dParse(thesis.defDate), true)}); }
+  const seg = (k, vals, lbl)=>`<div class="seg">${vals.map(v=>`<button class="${d[k]===v?'on':''}" onclick="defSet('${k}',${typeof v==='number'?v:`'${v}'`})">${lbl(v)}</button>`).join('')}</div>`;
+  return `<h2>${t('df_set_h')}</h2><div class="card">
+    <label class="fld"><span>${t('df_date')}</span><input class="th-in" type="date" value="${thesis.defDate||''}" onchange="defDate(this.value)" style="max-width:210px"></label>
+    ${left ? `<p class="hint" style="margin:-6px 0 14px">${left}</p>` : ''}
+    <div class="fld"><span>${t('df_talk')}</span>${seg('talk',[10,15,20,30],v=>t('df_min',{n:v}))}</div>
+    <div class="fld"><span>${t('df_qa')}</span>${seg('qa',[10,15,20,30],v=>t('df_min',{n:v}))}</div>
+    <div class="fld" style="margin:0"><span>${t('df_mode')}</span>${seg('mode',['site','online'],v=>t(v==='site'?'df_site':'df_online'))}</div>
+  </div>
+  <p style="margin:-4px 0 4px"><button class="linkbtn" onclick="defOff()">${t('df_none')}</button></p>
+  <p class="hint" style="margin:0 0 8px">${t('df_none_hint')}</p>`;
+};
+function defSet(k, v){ defData()[k] = v; saveThesis(); renderTask(); }
+function defDate(v){ thesis.defDate = v || ''; saveThesis(); renderTask(); renderThesisNav(); }
+function defOff(){ thesis.defense = false; saveThesis(); toast(t('t_def_off')); goPhase(3); }
+
+/* --- Vortrag aus der eigenen Thesis --- */
+function talkSecs(){
+  const d = defData(), m = methodName();
+  const S = [['intro',.10,t('sp_intro')],['q',.10,thesis.question ? '„'+thesis.question+'“' : t('sp_q0')],['theo',.15,t('sp_theo')],
+             ['meth',.20,m ? t('sp_meth',{m}) : t('sp_meth0')],['res',.30,t('sp_res')],['end',.15,t('sp_end')]];
+  return S.map(([k,w,p])=>{ const min = Math.round(d.talk * w * 2) / 2; return {k, min, sec:min*60, name:t('sec_'+k), prompt:p, slides:Math.max(1, Math.round(min/1.5)), msg:d.msg[k]||''}; });
+}
+TOOLS.defTalk = ()=>{
+  const d = defData(), S = talkSecs();
+  return `<h2>${t('df_out_h',{n:d.talk})}</h2><p class="hint" style="margin:-4px 0 10px">${t('df_out_p')}</p>
+  <div class="card" style="padding:4px 14px">${S.map((s,i)=>`<div class="tsec">
+      <div class="tsh"><span class="tsn">${i+1}</span><b>${esc(s.name)}</b><span class="tsm">${fmtMin(s.min)} · ${s.slides===1?t('df_slides1'):t('df_slides',{n:s.slides})}</span></div>
+      <p class="tsp">${esc(s.prompt)}</p>
+      <input class="th-in" maxlength="200" value="${esc(s.msg)}" placeholder="${esc(t('df_msg_ph'))}" oninput="defMsg('${s.k}',this.value)"></div>`).join('')}</div>
+  <p class="hint" style="margin:-4px 0 10px">${t('df_title_slide')}</p>
+  <div class="btnrow" style="margin:0 0 6px"><button class="sbtn" onclick="defCopyTalk()">${t('df_copy')}</button></div>`;
+};
+function fmtMin(m){ return t('df_min',{n:String(m).replace('.', L==='en'?'.':',')}); }
+function defMsg(k, v){ defData().msg[k] = v; saveThesis(); }
+function defCopyTalk(){
+  const d = defData();
+  copyText(t('df_out_h',{n:d.talk}) + '\n\n' + talkSecs().map((s,i)=>`${i+1}. ${s.name} (${fmtMin(s.min)})\n   ${s.msg || s.prompt}`).join('\n'));
+}
+
+/* --- Fragentraining: Liste, Karten, Simulation --- */
+let dqMode = 'list', dqQueue = [], dqPos = 0, dqShow = false, dqLeft = 60, dqFilter = 'all';
+function dqList(){
+  const d = defData(), m = methodName(), col = {de:1, en:2, es:3}[L] || 1;
+  const pick = arr=>arr.map(r=>({id:r[0], q:(m || r[0]!=='g5') ? r[col].split('{m}').join(m) : t('dq_g5_0')}));
+  return [...pick(DQ_BANK.g), ...pick(DQ_BANK[thesis.method] || []), ...d.own.map((q,i)=>({id:'o'+i, q, own:true}))];
+}
+function dqStat(list){ const qs = defData().qs; let s=0, u=0; list.forEach(x=>{ const v = (qs[x.id]||{}).s; if(v===2) s++; else if(v===1) u++; }); return {n:list.length, s, u, o:list.length-s-u}; }
+function dqS(id){ return (defData().qs[id]||{}).s || 0; }
+TOOLS.defQs = ()=>{
+  const list = dqList(), st = dqStat(list);
+  const head = `<h2>${t('dq_h')}</h2><div class="card">
+    <p style="margin:0 0 8px;font-size:14px">${t('dq_stat',st)}</p>
+    <div class="pbar dqbar"><i class="s" style="width:${pct(st.s,st.n)}%"></i><i class="u" style="width:${pct(st.u,st.n)}%"></i></div>
+    ${dqMode==='list' ? `<div class="btnrow" style="margin:12px 0 0"><button class="sbtn pri" onclick="dqStart('card')">${t('dq_card')}</button><button class="sbtn" onclick="dqStart('mock')">${t('dq_mock')} · ${t('dq_mock_s')}</button></div>` : ''}
+    ${!thesis.method ? `<p class="hint" style="margin:10px 0 0">${t('dq_m_hint')}</p>` : ''}</div>`;
+  if(dqMode==='card' || dqMode==='mock') return head + dqRun(list);
+  if(dqMode==='sum') return head + dqSummary(list);
+  const f = dqFilter, shown = list.filter(x=>f==='all' || (f==='s' && dqS(x.id)===2) || (f==='u' && dqS(x.id)===1) || (f==='o' && !dqS(x.id)));
+  return head + `<div class="seg" style="margin:0 0 8px">${[['all','dq_all'],['u','dq_lbl_u'],['o','dq_lbl_o'],['s','dq_lbl_s']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="dqFilter='${k}';renderTask()">${t(l)}</button>`).join('')}</div>
+  <div class="card" style="padding:2px 12px">${shown.map(x=>dqRow(x)).join('')}</div>
+  <form class="hsrow" style="margin:0 0 8px" onsubmit="event.preventDefault();dqAdd()"><input id="dqNew" class="th-in" maxlength="200" placeholder="${esc(t('dq_add_ph'))}"><button class="btn primary" type="submit">${t('dq_add')}</button></form>`;
+};
+function dqRow(x){
+  const s = dqS(x.id), a = (defData().qs[x.id]||{}).a || '';
+  return `<details class="dqr"><summary><span class="dqd s${s}" title="${esc(t(['dq_lbl_o','dq_lbl_u','dq_lbl_s'][s]))}"></span><span class="dqq">${esc(x.q)}${x.own?`<span class="opt">${t('dq_own')}</span>`:''}</span></summary>
+    <textarea class="th-in dqa" placeholder="${esc(t('dq_notes_ph'))}" oninput="dqNote('${x.id}',this.value)">${esc(a)}</textarea>
+    <div class="btnrow" style="margin:8px 0 10px"><button class="sbtn ${s===2?'pri':''}" onclick="dqMark('${x.id}',2)">✓ ${t('dq_sure')}</button><button class="sbtn ${s===1?'pri':''}" onclick="dqMark('${x.id}',1)">${t('dq_unsure')}</button>${x.own?`<button class="sbtn x" onclick="dqDel(${x.id.slice(1)})" aria-label="${esc(t('watch_remove'))}">✕</button>`:''}</div></details>`;
+}
+function dqStart(mode){
+  const list = dqList();
+  const order = x=>({1:0, 0:1, 2:2})[dqS(x.id)];
+  let q = list.slice().sort(()=>Math.random()-.5).sort((a,b)=>order(a)-order(b));
+  if(mode==='mock'){ const pri = q.filter(x=>dqS(x.id)!==2), rest = q.filter(x=>dqS(x.id)===2); q = [...pri.slice(0,5), ...rest].slice(0,5).sort(()=>Math.random()-.5); }
+  dqMode = mode; dqQueue = q.map(x=>x.id); dqPos = 0; dqShow = false; dqLeft = 60; renderTask();
+}
+function dqRun(list){
+  const x = list.find(y=>y.id===dqQueue[dqPos]); if(!x){ dqMode = 'list'; return ''; }
+  const a = (defData().qs[x.id]||{}).a || '', mock = dqMode==='mock';
+  return `<div class="card dqcard">
+    <div class="dqtop"><span>${t('dq_of',{i:dqPos+1, n:dqQueue.length})}</span>${mock ? `<span id="dqT" class="dqt ${dqLeft<=10?'low':''}">${mmss(dqLeft)}</span>` : ''}</div>
+    <p class="dqbig">${esc(x.q)}</p>
+    ${mock ? `<p id="dqUp" class="hint warn" style="margin:0 0 10px;${dqLeft>0?'display:none':''}">${t('dq_timeup')}</p>
+      <div class="btnrow" style="margin:0"><button class="btn primary" onclick="dqNext()">${dqPos+1<dqQueue.length?t('dq_next'):t('dq_end')}</button></div>`
+    : `${dqShow ? `<textarea class="th-in dqa" placeholder="${esc(t('dq_notes_ph'))}" oninput="dqNote('${x.id}',this.value)">${esc(a)}</textarea>` : `<button class="linkbtn" onclick="dqShow=true;renderTask()">${t('dq_show')} ›</button>`}
+      <div class="btnrow" style="margin:12px 0 0"><button class="sbtn" onclick="dqAnswer(1)">${t('dq_unsure')}</button><button class="sbtn pri" onclick="dqAnswer(2)">✓ ${t('dq_sure')}</button></div>`}
+    <p style="margin:12px 0 0"><button class="linkbtn" onclick="dqMode='${mock?'sum':'list'}';${mock?'':'dqToast();'}renderTask()">${t('dq_end')}</button></p></div>`;
+}
+function dqSummary(list){
+  const ids = dqQueue.slice(0, Math.max(dqPos, 1));
+  return `<div class="card"><p style="margin:0 0 8px;font-weight:600">${t('dq_mock_done')}</p>${ids.map(id=>{ const x = list.find(y=>y.id===id); if(!x) return ''; const s = dqS(id);
+    return `<div class="dqsum"><span class="dqq">${esc(x.q)}</span><span class="btnrow" style="margin:0;flex:none"><button class="sbtn ${s===1?'pri':''}" onclick="dqMark('${id}',1)">${t('dq_unsure')}</button><button class="sbtn ${s===2?'pri':''}" onclick="dqMark('${id}',2)">✓</button></span></div>`; }).join('')}
+    <p style="margin:12px 0 0"><button class="linkbtn" onclick="dqMode='list';renderTask()">${t('dq_back')} ›</button></p></div>`;
+}
+function dqAnswer(s){ dqMark(dqQueue[dqPos], s, true); dqShow = false; dqPos++; if(dqPos >= dqQueue.length){ dqMode = 'list'; dqToast(); } renderTask(); }
+function dqToast(){ if(dqPos) toast(t('dq_round',{n:dqPos})); }
+function dqNext(){ dqPos++; dqLeft = 60; if(dqPos >= dqQueue.length){ dqMode = 'sum'; defData().mocks = (defData().mocks||0) + 1; saveThesis(); } renderTask(); }
+function dqMark(id, s, quiet){ const q = defData().qs; q[id] = Object.assign(q[id]||{}, {s}); saveThesis(); if(!quiet) renderTask(); }
+function dqNote(id, v){ const q = defData().qs; q[id] = Object.assign(q[id]||{}, {a:v}); saveThesis(); }
+function dqAdd(){ const el = document.getElementById('dqNew'), v = (el?.value||'').replace(/\s+/g,' ').trim(); if(!v) return; defData().own.push(v); saveThesis(); dqFilter = 'all'; renderTask(); }
+function dqDel(i){ const d = defData(); d.own.splice(i, 1); const qs = {}; Object.keys(d.qs).forEach(k=>{ if(k[0]!=='o') qs[k] = d.qs[k]; else { const n = +k.slice(1); if(n < i) qs[k] = d.qs[k]; else if(n > i) qs['o'+(n-1)] = d.qs[k]; } }); d.qs = qs; saveThesis(); renderTask(); }
+
+/* --- Probelauf mit Uhr --- */
+let rr = {on:false, i:0, acc:[], t0:0};
+function rrNow(){ const S = talkSecs(); const a = rr.acc.slice(); while(a.length < S.length) a.push(0); if(rr.on) a[rr.i] += (Date.now() - rr.t0) / 1000; return {S, a}; }
+TOOLS.defRun = ()=>{
+  const d = defData(), {S, a} = rrNow(), s = S[rr.i], tot = a.reduce((x,y)=>x+y, 0), started = tot > 0 || rr.on;
+  const runs = d.runs.slice(-5).reverse();
+  return `<h2>${t('rr_h')}</h2><div class="card rrbox">
+    <p class="rrsec">${t('rr_sec',{i:rr.i+1, n:S.length})} · <b>${esc(s.name)}</b></p>
+    ${s.msg ? `<p class="rrmsg">${esc(s.msg)}</p>` : `<p class="rrmsg muted">${esc(s.prompt)}</p>`}
+    <p class="rrclock"><span id="rrSec" class="${a[rr.i] > s.sec ? 'over' : ''}">${mmss(a[rr.i])}</span><small> / ${mmss(s.sec)}</small></p>
+    <div class="pbar"><i id="rrBar" style="width:${pct(a[rr.i], s.sec)}%"></i></div>
+    <p class="rrtot" id="rrTot">${t('rr_total',{a:mmss(tot), b:mmss(d.talk*60)})}</p>
+    <div class="rrsegs">${S.map((x,i)=>`<i class="${i<rr.i?'done':i===rr.i?'now':''} ${a[i] > x.sec ? 'over' : ''}" style="flex:${x.sec} 1 0" title="${esc(x.name)}"></i>`).join('')}</div>
+    <div class="btnrow" style="margin:12px 0 0">
+      <button class="sbtn pri" onclick="rrToggle()">${rr.on ? t('rr_pause') : started ? t('rr_go_on') : t('rr_start')}</button>
+      ${rr.i < S.length-1 ? `<button class="sbtn" onclick="rrNext()" ${started?'':'disabled'}>${t('rr_next')} ›</button>` : ''}
+      <button class="sbtn" onclick="rrFinish()" ${started?'':'disabled'}>${t('rr_finish')}</button>
+      ${started ? `<button class="sbtn x" onclick="rrReset()">${t('rr_reset')}</button>` : ''}</div>
+    <p class="hint" style="margin:10px 0 0">${t('rr_tip')}</p></div>
+  <h2>${t('rr_hist')}</h2><div class="card" style="padding:4px 14px">${runs.length ? runs.map(r=>{ const diff = r.s - r.p;
+    return `<div class="rrrow"><span>${new Date(r.d).toLocaleDateString(L,{day:'numeric', month:'short'})} · ${new Date(r.d).toLocaleTimeString(L,{hour:'2-digit', minute:'2-digit'})}</span><b>${mmss(r.s)}</b><span class="${Math.abs(diff)<=30?'ok':diff>0?'late':''}">${Math.abs(diff)<=30 ? '✓ '+t('rr_ok') : diff>0 ? t('rr_long',{t:mmss(diff)}) : t('rr_short',{t:mmss(-diff)})}</span></div>`; }).join('')
+    : `<p class="hint" style="margin:8px 0">${t('rr_none')}</p>`}</div>`;
+};
+function rrPause(){ if(rr.on){ rr.acc = rrNow().a; rr.on = false; } }
+function rrToggle(){ if(rr.on) rrPause(); else { rr.acc = rrNow().a; rr.on = true; rr.t0 = Date.now(); } renderTask(); }
+function rrNext(){ const on = rr.on; rrPause(); rr.i = Math.min(rr.i+1, talkSecs().length-1); if(on){ rr.on = true; rr.t0 = Date.now(); } renderTask(); }
+function rrFinish(){
+  rrPause(); const d = defData(), tot = Math.round(rr.acc.reduce((x,y)=>x+y, 0));
+  if(tot > 0){ d.runs.push({d:Date.now(), s:tot, p:d.talk*60}); saveThesis(); toast(t('t_rr_saved')); }
+  rr = {on:false, i:0, acc:[], t0:0}; renderTask();
+}
+function rrReset(){ rr = {on:false, i:0, acc:[], t0:0}; renderTask(); }
+
+/* --- Uhr für Simulation und Probelauf --- */
+let defTick = null;
+function defStopTick(){ if(defTick){ clearInterval(defTick); defTick = null; } }
+function defAfterRender(){
+  defStopTick();
+  if(curTask==='def_qs' && dqMode==='mock'){
+    defTick = setInterval(()=>{
+      if(dqLeft > 0) dqLeft--;
+      const el = document.getElementById('dqT'); if(!el){ defStopTick(); return; }
+      el.textContent = mmss(dqLeft); el.classList.toggle('low', dqLeft<=10);
+      if(dqLeft===0){ const up = document.getElementById('dqUp'); if(up) up.style.display = ''; defStopTick(); }
+    }, 1000);
+  }
+  if(curTask==='def_run' && rr.on){
+    defTick = setInterval(()=>{
+      const el = document.getElementById('rrSec'); if(!el){ defStopTick(); return; }
+      const {S, a} = rrNow(), s = S[rr.i], tot = a.reduce((x,y)=>x+y, 0);
+      el.textContent = mmss(a[rr.i]); el.classList.toggle('over', a[rr.i] > s.sec);
+      document.getElementById('rrBar').style.width = pct(a[rr.i], s.sec) + '%';
+      document.getElementById('rrTot').textContent = t('rr_total',{a:mmss(tot), b:mmss(defData().talk*60)});
+    }, 250);
+  }
+}
+const _renderTaskDef = renderTask;
+renderTask = function(){ defStopTick(); _renderTaskDef(); defAfterRender(); };
+const _openTaskDef = openTask;
+openTask = function(id){ if(id!==curTask){ dqMode = 'list'; rrPause(); } _openTaskDef(id); };
+const _onShowDef = thesisOnShow;
+thesisOnShow = function(id){ if(id!=='task'){ defStopTick(); rrPause(); } _onShowDef(id); };
+
+/* --- Spickzettel: Kernquellen --- */
+function srcKey(x){ return x.doi ? 'doi:'+String(x.doi).toLowerCase() : 't:'+normText(x.title); }
+TOOLS.defKey = ()=>{
+  const d = defData(), list = allSaved();
+  if(!list.length) return `<h2>${t('dk_h')}</h2><div class="card soft"><p class="small muted" style="margin:0 0 12px">${t('dk_empty')}</p><button class="sbtn pri" onclick="newSearch()">${t('lt_new')}</button></div>`;
+  const n = list.filter(({x})=>srcKey(x) in d.key).length;
+  return `<h2>${t('dk_h')}</h2><p class="hint" style="margin:-4px 0 10px">${t('dk_p')}</p>
+  <div class="card" style="padding:2px 14px">${list.map(({x},i)=>{ const k = srcKey(x), on = k in d.key;
+    return `<div class="dkrow ${on?'on':''}"><button class="dkstar" onclick="dkToggle(${i})" aria-pressed="${on}" aria-label="${esc(t('dk_h'))}">${on?'★':'☆'}</button><div style="flex:1;min-width:0">
+      <div class="lc">${esc(apaCitation(x))}</div>${on ? `<input class="th-in" style="margin-top:6px" maxlength="160" value="${esc(d.key[k]||'')}" placeholder="${esc(t('dk_note_ph'))}" oninput="dkNote(${i},this.value)">` : ''}</div></div>`; }).join('')}</div>
+  ${n ? `<div class="btnrow" style="margin:0 0 6px"><button class="sbtn" onclick="dkCopy()">${t('dk_copy')}</button></div>` : ''}`;
+};
+function dkK(i){ const o = allSaved()[i]; return o ? srcKey(o.x) : null; }
+function dkToggle(i){ const k = dkK(i), d = defData(); if(k==null) return; if(k in d.key) delete d.key[k]; else { if(Object.keys(d.key).length >= 5){ toast(t('dk_max')); return; } d.key[k] = ''; } saveThesis(); renderTask(); }
+function dkNote(i, v){ const k = dkK(i); if(k==null) return; defData().key[k] = v; saveThesis(); }
+function dkCopy(){ const d = defData(); copyText(allSaved().filter(({x})=>srcKey(x) in d.key).map(({x})=>'• ' + apaCitation(x) + (d.key[srcKey(x)] ? '\n  → ' + d.key[srcKey(x)] : '')).join('\n')); }
 
 /* ---------- Start ---------- */
 loadThesis();
