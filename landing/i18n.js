@@ -66,6 +66,9 @@
       var v = EN[el.getAttribute('data-i18n')]; if(v != null) el.innerHTML = v;
     });
     document.title = EN._title;
+    // Bilder der App auf Englisch
+    document.querySelectorAll('img[src*="img/app-"]').forEach(function(im){ im.src = im.getAttribute('src').replace('img/app-', 'img/en/app-'); });
+    document.querySelectorAll('[data-img*="img/app-"]').forEach(function(b){ b.setAttribute('data-img', b.getAttribute('data-img').replace('img/app-', 'img/en/app-')); });
   }
 
   document.querySelectorAll('[data-setlang]').forEach(function(b){
