@@ -3,11 +3,11 @@
 window.PS_LP = {
   // Preis, der auf der Seite steht und im Formular abgefragt wird
   price: {
-    early: '19 €',                 // Frühbucherpreis (wird getestet)
-    regular: '29 €',               // regulärer Preis
-    unit: 'einmalig',
-    scope: 'für deine ganze Thesis',
-    access: 'Zugang bis zur Abgabe, höchstens 12 Monate. Kein Abo.',
+    early: '6,99 €',               // Frühbucherpreis pro Monat (wird getestet)
+    regular: '11,99 €',            // regulärer Preis pro Monat
+    unit: 'pro Monat',
+    scope: 'für PaperScout Pro',
+    access: 'Frühbucherpreis für alle auf der Warteliste.',
     earlyFor: 'für alle auf der Warteliste'
   },
   launch: 'Januar 2027',           // geplanter Start
@@ -16,7 +16,14 @@ window.PS_LP = {
   // Hier den vorausgefüllten Link einfügen, in dem die Felder mit
   // EMAIL, NUTZUNG, PREIS, ZAHLEN, KANAL und VARIANTE befüllt sind.
   form: {
-    prefill: ''
+    prefill: '',
+    // Eigenes Google Formular: alle Buttons führen dorthin (neuer Tab).
+    url: 'https://docs.google.com/forms/d/e/1FAIpQLSfCo7kw2953rgeaki6HmJkdDvtRD3bQ5D05nkbBCONbLa5qKQ/viewform',
+    // Frage „Where did you hear about PaperScout?“ wird aus dem Einladungslink (?ch=…) vorausgewählt
+    channelEntry: 'entry.1904048200',
+    channelMap: { whatsapp:'WhatsApp', linkedin:'LinkedIn', instagram:'Instagram', insta:'Instagram',
+                  direkt:'Direct message', dm:'Direct message', direct:'Direct message',
+                  verein:'University group / club', uni:'University group / club', club:'University group / club', gruppe:'University group / club' }
   },
 
   // Kontakt für Impressum und Datenschutz (Pflicht, bevor ihr den Link verschickt)

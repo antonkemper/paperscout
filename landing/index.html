@@ -72,10 +72,10 @@
   </div>
 
   <h2>Einladungslink bauen</h2>
-  <p class="p">Jede Person nutzt einen eigenen Link pro Kanal. So seht ihr später in der Tabelle, wie viele Anmeldungen aus welchem Kanal kamen. Für den A/B/C-Test immer „Alle drei“ wählen: Der Link führt über <code>/start/</code> und verteilt jede Person zufällig auf A, B oder C. Wer den Link zweimal öffnet, sieht wieder dieselbe Variante.</p>
+  <p class="p">Jede Person nutzt einen eigenen Link pro Kanal. So seht ihr später in der Tabelle, wie viele Anmeldungen aus welchem Kanal kamen. Der Live-Link führt über <code>/start/</code> auf Variante C. Beginnt der Kanal mit whatsapp, linkedin, instagram, direkt oder verein, ist die Frage „Where did you hear about PaperScout?“ im Formular schon vorausgewählt. Den Teil nach dem Bindestrich (z. B. „-anton“) seht ihr im Formular nicht: Wer wen eingeladen hat, gehört ins Einladungs-Log.</p>
   <div class="card">
     <div class="lb">
-      <label for="lv">Variante</label><select id="lv"><option value="start">Alle drei · zufällig verteilt (A/B/C-Test)</option><option value="a">A · Klar und vertraut</option><option value="b">B · Problem zuerst</option><option value="c">C · Produkt im Fokus</option></select>
+      <label for="lv">Variante</label><select id="lv"><option value="start">Live-Link · Variante C (empfohlen)</option><option value="a">A · Klar und vertraut</option><option value="b">B · Problem zuerst</option><option value="c">C · Produkt im Fokus</option></select>
       <label for="lc">Kanal und Name</label><div><input id="lc" placeholder="z. B. linkedin-anton" maxlength="60"><div class="chips" style="margin-top:8px"><button type="button">linkedin</button><button type="button">whatsapp</button><button type="button">instagram</button><button type="button">verein</button><button type="button">direkt</button></div></div>
     </div>
     <div class="out"><input id="lo" readonly aria-label="Einladungslink"><button class="b" id="lcopy" type="button">Kopieren</button></div>
@@ -86,13 +86,12 @@
       <h2 style="margin-top:0">Hausaufgabe abgedeckt</h2>
       <div class="card"><table>
         <tr><td class="ok">✓</td><td>Seite ist live, mit Preis, einem Button und Anmeldeformular</td></tr>
-        <tr><td class="ok">✓</td><td>Formular fragt E-Mail, „Wofür würdest du es nutzen?“ und die Preisreaktion ab</td></tr>
+        <tr><td class="ok">✓</td><td>Google Formular fragt E-Mail, „What would you use PaperScout for?“ und die Preisreaktion (11,99 € / 6,99 € pro Monat) ab</td></tr>
         <tr><td class="ok">✓</td><td>Headline = wichtigster Pain Reliever, drei Vorteile = Gain Creators</td></tr>
         <tr><td class="ok">✓</td><td>Ehrlich: „In Entwicklung“ steht auf der Seite, keine erfundenen Bewertungen oder Logos</td></tr>
         <tr><td class="ok">✓</td><td>Funktioniert am Handy</td></tr>
         <tr><td class="ok">✓</td><td>Ein Kanal pro Person, messbar über den Einladungslink</td></tr>
-        <tr><td class="ok">✓</td><td>A/B/C-Test: Besucher werden zufällig auf die drei Varianten verteilt, jede Anmeldung speichert die Variante</td></tr>
-        <tr><td id="chkForm">…</td><td>Formular verbunden (siehe unten)</td></tr>
+                <tr><td id="chkForm">…</td><td>Formular verbunden (siehe unten)</td></tr>
       </table></div>
     </section>
     <section>
@@ -101,23 +100,23 @@
         <p style="margin:0 0 10px">Vor dem Verschicken festlegen und nicht mehr ändern:</p>
         <ul style="margin:0;padding-left:20px">
           <li>≥ 4 von 10 eingeladenen Zielnutzern tragen sich ein</li>
-          <li>≥ 2 davon wählen „Passt, würde ich zahlen“ oder „Günstig“</li>
+          <li>≥ 2 davon wählen „Fair: I would pay €6.99 as an early bird“ oder „Fair: I would even pay €11.99“</li>
         </ul>
         <p class="res" style="color:var(--muted)">Keine Kommiliton:innen aus dem Kurs einladen. Alle Einladungen ins Einladungs-Log schreiben.</p>
       </div>
     </section>
   </div>
 
-  <h2>A/B/C-Test auswerten</h2>
+  <h2>Auswerten</h2>
   <div class="card">
-    <p style="margin:0 0 10px">In der verknüpften Google Tabelle eine Pivot-Tabelle anlegen: Zeilen = <b>VARIANTE</b>, Spalten = <b>PREIS</b>, Werte = Anzahl von <b>EMAIL</b>. Eine zweite mit Zeilen = <b>KANAL</b>.</p>
-    <table>
-      <tr><th></th><th>Variante</th><th>Anmeldungen</th><th>Preis passt / günstig</th><th>Zu teuer / nichts</th></tr>
-      <tr><td></td><td>A · Klar und vertraut</td><td>…</td><td>…</td><td>…</td></tr>
-      <tr><td></td><td>B · Problem zuerst</td><td>…</td><td>…</td><td>…</td></tr>
-      <tr><td></td><td>C · Produkt im Fokus</td><td>…</td><td>…</td><td>…</td></tr>
-    </table>
-    <p class="note">Ehrlich bleiben: Bei 40 Einladungen sieht jede Variante nur rund 13 Leute. Ein Unterschied von ein, zwei Anmeldungen ist Zufall. Wertet die Pass-Kriterien für PaperScout insgesamt aus und nutzt die Varianten als Hinweis, welche Headline besser ankommt, nicht als Beweis. In den drei Gesprächen könnt ihr fragen, was auf der Seite überzeugt hat.</p>
+    <p style="margin:0 0 10px">Im Google Formular unter „Antworten“ → „In Google Tabellen verknüpfen“. Dann zählen:</p>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>Anmeldungen pro Kanal:</b> Spalte „Where did you hear about PaperScout?“</li>
+      <li><b>Preisreaktionen:</b> Spalte zur Preisfrage (zu teuer / fair 6,99 € / fair 11,99 € / nur kostenlos)</li>
+      <li><b>Zahlungsbereitschaft:</b> „What's the most you'd pay per month?“</li>
+      <li><b>Gesprächspartner:</b> alle mit „Yes“ bei der 10-Minuten-Frage. Daraus wählt jede Person ihre 3 Gespräche.</li>
+    </ul>
+    <p class="note">Die Varianten A und B bleiben unter ihren Links erreichbar, werden aber nicht mehr verteilt. Euer Formular hat keine Frage zur Variante, deshalb läuft der Test nur mit C.</p>
   </div>
 
   <h2 id="formular">Formular verbinden</h2>
@@ -143,7 +142,7 @@
       return m ? {id:m[1], map} : null; }catch(e){ return null; }
   }
   const KEYS = ['EMAIL','NUTZUNG','PREIS','ZAHLEN','KANAL','VARIANTE'];
-  const f = C.form && C.form.prefill ? parse(C.form.prefill) : null, fOk = !!(f && f.map.EMAIL);
+  const f = C.form && C.form.prefill ? parse(C.form.prefill) : null, fOk = !!(f && f.map.EMAIL) || !!(C.form && C.form.url);
   const st = [
     ['Anmeldeformular', fOk ? '<span class="ok">✓ verbunden</span>' : '<span class="no">✕ nicht verbunden</span>'],
     ['Kontakt im Impressum', C.contact ? '<span class="ok">✓ eingetragen</span>' : '<span class="no">✕ fehlt</span>'],

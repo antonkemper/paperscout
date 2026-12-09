@@ -19,6 +19,16 @@
   }
   const FORM = formCfg();
 
+  // Eigenes Google Formular (form.url): Buttons führen direkt dorthin, Kanal wird vorausgewählt
+  const FURL = C.form && C.form.url;
+  function formLink(){
+    try{
+      const u = new URL(FURL), F = C.form, k = ch.toLowerCase().split(/[-_ .]/)[0], v = F.channelMap && F.channelMap[k];
+      if(v && F.channelEntry){ u.searchParams.set('usp', 'pp_url'); u.searchParams.set(F.channelEntry, v); }
+      return u.toString();
+    }catch(e){ return FURL; }
+  }
+
   // Texte aus der Konfiguration einsetzen
   const vals = {early:P.early, regular:P.regular, unit:P.unit, scope:P.scope, access:P.access, earlyFor:P.earlyFor, launch:C.launch};
   document.querySelectorAll('[data-lp]').forEach(el=>{ const v = vals[el.dataset.lp]; if(v != null) el.textContent = v; });
@@ -76,6 +86,12 @@
 
   document.querySelectorAll('[data-lp-form]').forEach(form=>{
     form.noValidate = false;
+    if(FURL){
+      form.innerHTML = `<p class="lpf-gf">Die Anmeldung läuft über ein kurzes Google Formular (rund 2 Minuten, auf Englisch). Kostenlos und unverbindlich.</p>
+        <a class="lpf-btn lpf-link" href="${esc(formLink())}" target="_blank" rel="noopener">Zur Anmeldung ↗</a>
+        <p class="lpf-note">Du zahlst jetzt nichts.</p>`;
+      return;
+    }
     if(localStorage.getItem('ps_lp_joined')){ showDone(form); return; }
     form.innerHTML = formHTML();
     form.addEventListener('submit', async e=>{
@@ -115,14 +131,19 @@
     setTimeout(()=>{ const i = t.querySelector('input[type=email]'); i && i.focus({preventScroll:true}); }, 450);
   }
   function closeForm(){ if(!modal) return; modal.hidden = true; document.body.classList.remove('lp-lock'); }
-  document.querySelectorAll('[data-cta]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); openForm(); }));
+  if(FURL){
+    const link = formLink();
+    document.querySelectorAll('[data-cta]').forEach(b=>{ b.href = link; b.target = '_blank'; b.rel = 'noopener'; });
+  } else {
+    document.querySelectorAll('[data-cta]').forEach(b=>b.addEventListener('click', e=>{ e.preventDefault(); openForm(); }));
+  }
   if(modal){
     modal.addEventListener('click', e=>{ if(e.target === modal || e.target.closest('[data-close]')) closeForm(); });
     document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !modal.hidden) closeForm(); });
   }
 
   // Hinweis fürs Team, solange das Formular nicht verbunden ist
-  if(!FORM){
+  if(!FORM && !FURL){
     const b = document.createElement('div');
     b.className = 'lp-setup';
     b.innerHTML = 'Testmodus: Das Anmeldeformular ist noch nicht verbunden. Anmeldungen werden nicht gespeichert. <a href="../#formular">Jetzt verbinden</a>';
