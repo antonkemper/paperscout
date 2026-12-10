@@ -690,7 +690,7 @@ function toggleTask(id, ev){
   if(ev) ev.stopPropagation();
   const v = !thesis.done[id];
   if(v) thesis.done[id] = true; else delete thesis.done[id];
-  saveThesis(); if(v) stepSpark(ev);
+  saveThesis();
   thesisRerender(); renderThesisNav();
 }
 function setNote(id, v){ thesis.notes[id] = v; saveThesis(); }
@@ -725,7 +725,7 @@ function clSet(id, k, el){
   thesis.checks[k] = el.checked; el.parentNode.classList.toggle('on', el.checked);
   const tk = TASKS.find(x=>x.id===id), pre = id + (useAlt(tk) ? ':a' : ':'), n = tx(taskCl(tk)).length;
   let all = true; for(let i=0;i<n;i++) if(!thesis.checks[pre+i]) all = false;
-  if(all && !thesis.done[id]){ thesis.done[id] = true; saveThesis(); stepSpark(el); renderTask(); renderThesisNav(); return; }
+  if(all && !thesis.done[id]){ thesis.done[id] = true; saveThesis(); renderTask(); renderThesisNav(); return; }
   saveThesis();
 }
 function checksHtml(list){ return list.map(c=>`<li><span class="ci ${c.ok?'ok':'no'}">${c.ok?'✓':'!'}</span><span>${c.txt}</span></li>`).join(''); }
@@ -875,7 +875,7 @@ function supSet(k, v){
 }
 function supStatus(i){
   thesis.sup = thesis.sup || {}; thesis.sup.st = i;
-  if(i===2 && !thesis.done.sup){ thesis.done.sup = true; stepSpark(); renderThesisNav(); }
+  if(i===2 && !thesis.done.sup){ thesis.done.sup = true; renderThesisNav(); }
   saveThesis(); renderTask();
 }
 function copyMail(){ try{ navigator.clipboard && navigator.clipboard.writeText(mailText().full); }catch(e){} toast(t('t_copied')); }
@@ -1429,32 +1429,6 @@ function celebrate(){
   d.querySelector('button')?.focus();
 }
 function cfClose(){ document.querySelector('.cfbox')?.remove(); }
-
-/* ===== Schritt erledigt: kleiner Funkenregen statt Meldung (v5) ===== */
-function stepSpark(src){
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let x = innerWidth / 2, y = innerHeight * .6;
-  const el = src && src.currentTarget ? src.currentTarget : (src && src.getBoundingClientRect ? src : document.activeElement);
-  if(src && src.clientX){ x = src.clientX; y = src.clientY; }
-  else if(el && el !== document.body && el.getBoundingClientRect){ const r = el.getBoundingClientRect(); if(r.width){ x = r.left + Math.min(r.width / 2, 40); y = r.top + r.height / 2; } }
-  const cv = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.className = 'cfcv'; document.body.appendChild(cv);
-  const W = innerWidth, H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
-  const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const cols = ['#24476b','#2f6f9f','#1f8a7a','#5cc2b0','#d9a441','#8fb3d9'];
-  const P = [];
-  for(let i=0;i<26;i++){ const a = Math.random()*Math.PI*2, v = 2.5 + Math.random()*4.5;
-    P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2.2, s:3 + Math.random()*4, r:Math.random()*6.3, vr:(Math.random()-.5)*.4, c:cols[i%cols.length], round:Math.random()<.45}); }
-  const t0 = performance.now(), D = 1000;
-  (function frame(now){
-    const el2 = now - t0; g.clearRect(0, 0, W, H);
-    P.forEach(p=>{ p.vy += .2; p.vx *= .96; p.vy *= .96; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - el2 / D); g.fillStyle = p.c;
-      if(p.round){ g.beginPath(); g.arc(0, 0, p.s/2, 0, 6.3); g.fill(); } else g.fillRect(-p.s/2, -p.s, p.s, p.s*2);
-      g.restore(); });
-    if(el2 < D) requestAnimationFrame(frame); else cv.remove();
-  })(t0);
-}
 
 /* ===== Verteidigung geschafft: Konfetti und Glückwunsch (v5) ===== */
 Object.assign(STR.de, {cfd_h:'Geschafft! Du hast deine Thesis verteidigt.', cfd_p:'Herzlichen Glückwunsch! Damit ist deine Abschlussarbeit komplett abgeschlossen. Feier das!'});
