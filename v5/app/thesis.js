@@ -690,7 +690,7 @@ function toggleTask(id, ev){
   if(ev) ev.stopPropagation();
   const v = !thesis.done[id];
   if(v) thesis.done[id] = true; else delete thesis.done[id];
-  saveThesis(); toast(t(v ? 't_done' : 't_open'));
+  saveThesis(); if(v) stepSpark(ev);
   thesisRerender(); renderThesisNav();
 }
 function setNote(id, v){ thesis.notes[id] = v; saveThesis(); }
@@ -725,7 +725,7 @@ function clSet(id, k, el){
   thesis.checks[k] = el.checked; el.parentNode.classList.toggle('on', el.checked);
   const tk = TASKS.find(x=>x.id===id), pre = id + (useAlt(tk) ? ':a' : ':'), n = tx(taskCl(tk)).length;
   let all = true; for(let i=0;i<n;i++) if(!thesis.checks[pre+i]) all = false;
-  if(all && !thesis.done[id]){ thesis.done[id] = true; saveThesis(); toast(t('t_cl_done')); renderTask(); renderThesisNav(); return; }
+  if(all && !thesis.done[id]){ thesis.done[id] = true; saveThesis(); stepSpark(el); renderTask(); renderThesisNav(); return; }
   saveThesis();
 }
 function checksHtml(list){ return list.map(c=>`<li><span class="ci ${c.ok?'ok':'no'}">${c.ok?'✓':'!'}</span><span>${c.txt}</span></li>`).join(''); }
@@ -875,7 +875,7 @@ function supSet(k, v){
 }
 function supStatus(i){
   thesis.sup = thesis.sup || {}; thesis.sup.st = i;
-  if(i===2 && !thesis.done.sup){ thesis.done.sup = true; toast(t('t_sup_ok')); renderThesisNav(); }
+  if(i===2 && !thesis.done.sup){ thesis.done.sup = true; stepSpark(); renderThesisNav(); }
   saveThesis(); renderTask();
 }
 function copyMail(){ try{ navigator.clipboard && navigator.clipboard.writeText(mailText().full); }catch(e){} toast(t('t_copied')); }
@@ -1429,12 +1429,55 @@ function celebrate(){
   d.querySelector('button')?.focus();
 }
 function cfClose(){ document.querySelector('.cfbox')?.remove(); }
+
+/* ===== Schritt erledigt: kleiner Funkenregen statt Meldung (v5) ===== */
+function stepSpark(src){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let x = innerWidth / 2, y = innerHeight * .6;
+  const el = src && src.currentTarget ? src.currentTarget : (src && src.getBoundingClientRect ? src : document.activeElement);
+  if(src && src.clientX){ x = src.clientX; y = src.clientY; }
+  else if(el && el !== document.body && el.getBoundingClientRect){ const r = el.getBoundingClientRect(); if(r.width){ x = r.left + Math.min(r.width / 2, 40); y = r.top + r.height / 2; } }
+  const cv = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.className = 'cfcv'; document.body.appendChild(cv);
+  const W = innerWidth, H = innerHeight; cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cols = ['#24476b','#2f6f9f','#1f8a7a','#5cc2b0','#d9a441','#8fb3d9'];
+  const P = [];
+  for(let i=0;i<26;i++){ const a = Math.random()*Math.PI*2, v = 2.5 + Math.random()*4.5;
+    P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2.2, s:3 + Math.random()*4, r:Math.random()*6.3, vr:(Math.random()-.5)*.4, c:cols[i%cols.length], round:Math.random()<.45}); }
+  const t0 = performance.now(), D = 1000;
+  (function frame(now){
+    const el2 = now - t0; g.clearRect(0, 0, W, H);
+    P.forEach(p=>{ p.vy += .2; p.vx *= .96; p.vy *= .96; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = Math.max(0, 1 - el2 / D); g.fillStyle = p.c;
+      if(p.round){ g.beginPath(); g.arc(0, 0, p.s/2, 0, 6.3); g.fill(); } else g.fillRect(-p.s/2, -p.s, p.s, p.s*2);
+      g.restore(); });
+    if(el2 < D) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+
+/* ===== Verteidigung geschafft: Konfetti und Glückwunsch (v5) ===== */
+Object.assign(STR.de, {cfd_h:'Geschafft! Du hast deine Thesis verteidigt.', cfd_p:'Herzlichen Glückwunsch! Damit ist deine Abschlussarbeit komplett abgeschlossen. Feier das!'});
+Object.assign(STR.en, {cfd_h:'You did it! You defended your thesis.', cfd_p:'Congratulations! Your thesis is now completely finished. Time to celebrate!'});
+Object.assign(STR.es, {cfd_h:'¡Lo lograste! Has defendido tu trabajo.', cfd_p:'¡Enhorabuena! Tu trabajo final está completamente terminado. ¡A celebrarlo!'});
+function defDone(){ return !!thesis && hasDef() && phaseTasks(4).filter(counts).every(isDone); }
+function celebrateDef(){
+  confettiBurst(); setTimeout(confettiBurst, 900);
+  document.querySelector('.cfbox')?.remove();
+  const d = document.createElement('div'); d.className = 'cfbox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+  d.innerHTML = `<div class="cfcard"><div class="cfic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v5"/></svg></div>
+    <p class="cfh">${t('cfd_h')}</p><p class="cfp">${t('cfd_p')}</p>
+    <div class="btnrow" style="margin:16px 0 0;justify-content:center"><button class="btn primary" onclick="cfClose()">${t('cf_ok')}</button></div></div>`;
+  d.addEventListener('click', e=>{ if(e.target===d) cfClose(); });
+  document.body.appendChild(d);
+  d.querySelector('button')?.focus();
+}
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') cfClose(); });
 // Auslöser: „Abgeben“ wird erledigt (Haken oder komplette Checkliste)
 const _toggleTaskCf = toggleTask;
-toggleTask = function(id, ev){ const was = !!thesis.done.submit; _toggleTaskCf(id, ev); if(!was && thesis.done.submit) celebrate(); };
+toggleTask = function(id, ev){ const was = !!thesis.done.submit, wasD = defDone(); _toggleTaskCf(id, ev); if(!was && thesis.done.submit) celebrate(); else if(!wasD && defDone()) celebrateDef(); };
 const _clSetCf = clSet;
-clSet = function(id, k, el){ const was = !!thesis.done.submit; _clSetCf(id, k, el); if(!was && thesis.done.submit) celebrate(); };
+clSet = function(id, k, el){ const was = !!thesis.done.submit, wasD = defDone(); _clSetCf(id, k, el); if(!was && thesis.done.submit) celebrate(); else if(!wasD && defDone()) celebrateDef(); };
 
 /* ===================== Arbeit prüfen: Datei hochladen, Prüfung mit festen Regeln ===================== */
 Object.assign(STR.de, {
